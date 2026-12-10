@@ -154,3 +154,6 @@ pub(crate) fn determine_key_candidates<'a, CKP: KeyProvider, CE: Display>(
         Ok((k_borrow.to_owned(), chosen_alg))
     })
 }
+
+#[cfg(test)]
+mod tests;
