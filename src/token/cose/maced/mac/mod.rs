@@ -354,15 +354,14 @@ pub trait CoseMacExt {
     /// # Examples
     ///
     /// Verify the example `aes-wrap-examples/aes-wrap-128-01.json` from the `cose-wg/Examples`
-    /// repository referenced in RFC 9052 using the
-    /// [`OpensslContext`](super::super::crypto_impl::openssl::OpensslContext) backend:
-    /// TODO (#17): this example is currently ignored, as the required algorithm is not implemented
-    ///             yet (AES-MAC-128/64)
-    /// ```ignore
+    /// repository referenced in RFC 9052 using the `RustCryptoContext` backend (features
+    /// `rustcrypto-aes-cbc-mac` and `rustcrypto-aes-kw`):
+    /// ```
+    /// # #[cfg(all(feature = "rustcrypto-aes-cbc-mac", feature = "rustcrypto-aes-kw"))] {
     /// use base64::Engine;
     /// use coset::{CoseKeyBuilder, CoseMac, TaggedCborSerializable};
     /// use dcaf::token::cose::{CoseMacExt};
-    /// use dcaf::token::cose::crypto_impl::openssl::OpensslContext;
+    /// use dcaf::token::cose::crypto_impl::rustcrypto::RustCryptoContext;
     ///
     /// let cose_object_cbor_data = hex::decode("D8618543A1010EA054546869732069732074686520636F6E74656E742E4836F5AFAF0BAB5D43818340A20122044A6F75722D73656372657458182F8A3D2AA397D3D5C40AAF9F6656BAFA5DB714EF925B72BC").unwrap();
     /// let cose_symmetric_key_k = base64::engine::general_purpose::URL_SAFE_NO_PAD.decode("hJtXIZ2uSN5kbQfbtTNWbg").unwrap();
@@ -375,11 +374,12 @@ pub trait CoseMacExt {
     ///
     /// assert!(
     ///     cose_object.try_verify_with_recipients(
-    ///             &mut OpensslContext::new(),
+    ///             &mut RustCryptoContext::new(rand::rng()),
     ///             &mut &key,
     ///             &aad
     ///         ).is_ok()
     /// );
+    /// # }
     /// ```
     fn try_verify_with_recipients<
         B: KeyDistributionCryptoBackend + MacCryptoBackend,

@@ -12,6 +12,9 @@ repository = "https://github.com/namib-project/dcaf-rs"
 exclude = [
     ".gitlab/*", ".gitlab-ci.yml", ".github/*"
 ]
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
 
 [features]
 default = ["std", "openssl"]
