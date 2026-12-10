@@ -158,8 +158,8 @@ fn assert_header_is_part_of(subset: &Header, superset: &Header) {
 }
 
 #[test]
-fn test_get_headers_enc(
-) -> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
+fn test_get_headers_enc()
+-> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
     let (unprotected_header, protected_header) = example_headers(A128GCM, true);
     let enc_test = CoseEncrypt0Builder::new()
         .unprotected(unprotected_header.clone())
@@ -176,8 +176,8 @@ fn test_get_headers_enc(
 }
 
 #[test]
-fn test_get_headers_sign(
-) -> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
+fn test_get_headers_sign()
+-> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
     let (unprotected_header, protected_header) = example_headers(ES256, false);
     let sign_test = CoseSign1Builder::new()
         .unprotected(unprotected_header.clone())
@@ -194,8 +194,8 @@ fn test_get_headers_sign(
 }
 
 #[test]
-fn test_get_headers_mac(
-) -> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
+fn test_get_headers_mac()
+-> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
     let (unprotected_header, protected_header) = example_headers(HMAC_256_256, false);
     let mac_test = CoseMac0Builder::new()
         .unprotected(unprotected_header.clone())
@@ -226,8 +226,8 @@ fn test_get_headers_invalid() {
 }
 
 #[test]
-fn test_encrypt_decrypt(
-) -> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
+fn test_encrypt_decrypt()
+-> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
     let mut backend = MockCipher::<ThreadRng>::new(rand::rng());
     let key = example_key_one(A128GCM);
     let (unprotected_header, protected_header) = example_headers(A128GCM, true);
@@ -252,8 +252,8 @@ fn test_encrypt_decrypt(
 }
 
 #[test]
-fn test_encrypt_decrypt_multiple(
-) -> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
+fn test_encrypt_decrypt_multiple()
+-> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
     const AUDIENCE: &str = "example_aud";
     let mut backend = MockCipher::<ThreadRng>::new(rand::rng());
     let (unprotected_header, protected_header) = example_headers(A128GCM, true);
@@ -282,34 +282,28 @@ fn test_encrypt_decrypt_multiple(
     let (unprotected, protected) = get_token_headers(&encrypted).expect("invalid headers");
     assert_header_is_part_of(&unprotected_header, &unprotected);
     assert_header_is_part_of(&protected_header, &protected.header);
-    for key in vec![key1, key2] {
+    for key in [key1, key2] {
         assert_eq!(
             &decrypt_access_token_multiple(&mut backend, &key, &encrypted, &aad)?,
             &claims
         );
     }
     let failed = decrypt_access_token_multiple(&mut backend, &invalid_key1, &encrypted, &aad);
-    assert!(failed
-        .err()
-        .filter(|x| matches!(
-            x,
-            AccessTokenError::CoseCipherError(CoseCipherError::NoDecryptableRecipientFound(_, _))
-        ))
-        .is_some());
+    assert!(failed.err().is_some_and(|x| matches!(
+        x,
+        AccessTokenError::CoseCipherError(CoseCipherError::NoDecryptableRecipientFound(_, _))
+    )));
     let failed = decrypt_access_token_multiple(&mut backend, &invalid_key2, &encrypted, &aad);
-    assert!(failed
-        .err()
-        .filter(|x| matches!(
-            x,
-            AccessTokenError::CoseCipherError(CoseCipherError::NoDecryptableRecipientFound(_, _))
-        ))
-        .is_some());
+    assert!(failed.err().is_some_and(|x| matches!(
+        x,
+        AccessTokenError::CoseCipherError(CoseCipherError::NoDecryptableRecipientFound(_, _))
+    )));
     Ok(())
 }
 
 #[test]
-fn test_encrypt_decrypt_match_multiple(
-) -> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
+fn test_encrypt_decrypt_match_multiple()
+-> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
     let mut backend = MockCipher::<ThreadRng>::new(rand::rng());
     let (unprotected_header, protected_header) = example_headers(A128GCM, true);
     let key1 = example_key_one(A128KW);
@@ -333,8 +327,8 @@ fn test_encrypt_decrypt_match_multiple(
 }
 
 #[test]
-fn test_encrypt_decrypt_invalid_header(
-) -> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
+fn test_encrypt_decrypt_invalid_header()
+-> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
     let mut backend = MockCipher::<ThreadRng>::new(rand::rng());
     let key = example_key_one(A128GCM);
     let (unprotected_header, protected_header) = example_headers(A128GCM, true);
@@ -350,7 +344,7 @@ fn test_encrypt_decrypt_invalid_header(
         Some(protected_header),
     );
     assert!(
-        encrypted.as_ref().err().map_or(false, |x| {
+        encrypted.as_ref().err().is_some_and(|x| {
             if let AccessTokenError::CoseCipherError(CoseCipherError::DuplicateHeaders(l)) = x {
                 vec![Label::Int(3)].eq(l)
             } else {
@@ -371,7 +365,7 @@ fn test_encrypt_decrypt_invalid_header(
     );
     assert!(encrypted.is_err());
     assert!(
-        encrypted.as_ref().err().map_or(false, |x| {
+        encrypted.as_ref().err().is_some_and(|x| {
             if let AccessTokenError::CoseCipherError(CoseCipherError::DuplicateHeaders(l)) = x {
                 vec![Label::Int(47)].eq(l)
             } else {
@@ -386,8 +380,8 @@ fn test_encrypt_decrypt_invalid_header(
 }
 
 #[test]
-fn test_sign_verify(
-) -> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
+fn test_sign_verify()
+-> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
     let mut backend = MockCipher::<ThreadRng>::new(rand::rng());
     let key = example_ec_key_one(ES256);
     let (unprotected_header, protected_header) = example_headers(ES256, false);
@@ -403,7 +397,7 @@ fn test_sign_verify(
     )?;
 
     #[cfg(feature = "std")]
-    println!("{:x?}", &signed);
+    println!("{signed:x?}");
     let (unprotected, protected) =
         get_token_headers(&signed).ok_or(AccessTokenError::<Infallible>::UnknownCoseStructure)?;
     assert_header_is_part_of(&unprotected_header, &unprotected);
@@ -413,8 +407,8 @@ fn test_sign_verify(
 }
 
 #[test]
-fn test_sign_verify_multiple(
-) -> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
+fn test_sign_verify_multiple()
+-> Result<(), AccessTokenError<<MockCipher<ThreadRng> as CryptoBackend>::Error>> {
     const AUDIENCE: &str = "example_aud";
     let mut backend = MockCipher::<ThreadRng>::new(rand::rng());
     let key1 = example_ec_key_one(ES256);
@@ -445,26 +439,24 @@ fn test_sign_verify_multiple(
         get_token_headers(&signed).ok_or(AccessTokenError::<Infallible>::UnknownCoseStructure)?;
     assert_header_is_part_of(&unprotected_header, &unprotected);
     assert_header_is_part_of(&protected_header, &protected.header);
-    for key in vec![key1, key2] {
+    for key in [key1, key2] {
         verify_access_token_multiple(&mut backend, &key, &signed, &aad)?;
     }
     assert!(
         verify_access_token_multiple(&mut backend, &invalid_key1, &signed, &aad)
             .err()
-            .filter(|x| matches!(
+            .is_some_and(|x| matches!(
                 x,
                 AccessTokenError::CoseCipherError(CoseCipherError::NoValidSignatureFound(_))
             ))
-            .is_some()
     );
     assert!(
         verify_access_token_multiple(&mut backend, &invalid_key2, &signed, &aad)
             .err()
-            .filter(|x| matches!(
+            .is_some_and(|x| matches!(
                 x,
                 AccessTokenError::CoseCipherError(CoseCipherError::NoValidSignatureFound(_))
             ))
-            .is_some()
     );
     Ok(())
 }

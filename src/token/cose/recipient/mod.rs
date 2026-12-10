@@ -192,8 +192,8 @@ impl<'a, B: KeyDistributionCryptoBackend, CKP: KeyProvider, AAD: AadProvider>
     }
 }
 
-impl<'a, B: KeyDistributionCryptoBackend, CKP: KeyProvider, AAD: AadProvider> KeyProvider
-    for CoseNestedRecipientSearchContext<'a, B, CKP, AAD>
+impl<B: KeyDistributionCryptoBackend, CKP: KeyProvider, AAD: AadProvider> KeyProvider
+    for CoseNestedRecipientSearchContext<'_, B, CKP, AAD>
 {
     /// Constructs a [`CoseNestedRecipientIterator`] for key lookup.
     fn lookup_key(&self, _key_id: Option<&[u8]>) -> impl Iterator<Item = impl Borrow<CoseKey>> {
@@ -230,8 +230,8 @@ struct CoseNestedRecipientIterator<
     context: EncryptionContext,
 }
 
-impl<'a, B: KeyDistributionCryptoBackend, CKP: KeyProvider, AAD: AadProvider> Iterator
-    for CoseNestedRecipientIterator<'a, B, CKP, AAD>
+impl<B: KeyDistributionCryptoBackend, CKP: KeyProvider, AAD: AadProvider> Iterator
+    for CoseNestedRecipientIterator<'_, B, CKP, AAD>
 {
     type Item = CoseKey;
 
@@ -250,26 +250,23 @@ impl<'a, B: KeyDistributionCryptoBackend, CKP: KeyProvider, AAD: AadProvider> It
         // Get current iterator (aka. the iterator on top of the stack).
         while let Some(current_iterator) = self.iteration_state.last_mut() {
             // Get next recipient candidate from iterator.
-            let next_recipient = match current_iterator.next() {
-                None => {
-                    // current iterator has no more recipient candidates to offer, which means that
-                    // we have no way of decrypting the recipient on top of the stack.
-                    // Remove last iterator and current decryptable recipient candidate from their
-                    // respective stacks and proceed with next iteration.
-                    self.iteration_state
-                        .truncate(self.iteration_state.len() - 1);
-                    if self.recipient_stack.is_empty() {
-                        // If the recipient stack was already empty, we should have now removed the
-                        // last iterator from the stack (will cause loop exit on next iteration).
-                        debug_assert!(self.iteration_state.is_empty());
-                    } else {
-                        self.recipient_stack
-                            .truncate(self.recipient_stack.len() - 1);
-                    }
-
-                    continue;
+            let Some(next_recipient) = current_iterator.next() else {
+                // current iterator has no more recipient candidates to offer, which means that
+                // we have no way of decrypting the recipient on top of the stack.
+                // Remove last iterator and current decryptable recipient candidate from their
+                // respective stacks and proceed with next iteration.
+                self.iteration_state
+                    .truncate(self.iteration_state.len() - 1);
+                if self.recipient_stack.is_empty() {
+                    // If the recipient stack was already empty, we should have now removed the
+                    // last iterator from the stack (will cause loop exit on next iteration).
+                    debug_assert!(self.iteration_state.is_empty());
+                } else {
+                    self.recipient_stack
+                        .truncate(self.recipient_stack.len() - 1);
                 }
-                Some(r) => r,
+
+                continue;
             };
 
             if next_recipient.recipients.is_empty() {
@@ -283,7 +280,7 @@ impl<'a, B: KeyDistributionCryptoBackend, CKP: KeyProvider, AAD: AadProvider> It
                             self.current_key_candidates = v;
                             self.current_candidates_position = 1;
                             return self.current_key_candidates.pop_front();
-                        };
+                        }
                         // Otherwise, just attempt to continue with the next possible candidate.
                         continue;
                     }
@@ -326,8 +323,8 @@ pub(crate) fn struct_to_recipient_context(ctx: EncryptionContext) -> EncryptionC
     }
 }
 
-impl<'a, B: KeyDistributionCryptoBackend, CKP: KeyProvider, AAD: AadProvider>
-    CoseNestedRecipientIterator<'a, B, CKP, AAD>
+impl<B: KeyDistributionCryptoBackend, CKP: KeyProvider, AAD: AadProvider>
+    CoseNestedRecipientIterator<'_, B, CKP, AAD>
 {
     /// Attempt to determine the top level key candidates that result from decrypting the recipient
     /// tree upwards from the given `leaf_recipient` (the struct fields should represent a state
@@ -769,6 +766,10 @@ pub trait CoseRecipientExt {
 }
 
 impl CoseRecipientExt for CoseRecipient {
+    #[expect(
+        clippy::result_large_err,
+        reason = "Ok has a CoseKey, so making Err smaller wouldn't save much"
+    )]
     fn try_decrypt<B: KeyDistributionCryptoBackend, CKP: KeyProvider, CAP: AadProvider>(
         &self,
         backend: &mut B,
@@ -823,9 +824,7 @@ impl CoseRecipientExt for CoseRecipient {
                 Some(context),
                 Some(&self.protected.header),
                 Some(&self.unprotected),
-            )
-            .filter(|v| !v.is_empty())
-            .is_some()
+            ).as_ref().is_some_and(|v| !v.is_empty())
         {
             return Err(CoseCipherError::AadUnsupported);
         }

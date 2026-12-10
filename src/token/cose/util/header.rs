@@ -111,6 +111,10 @@ pub(crate) fn determine_algorithm<CE: Display>(
 /// This function performs the algorithm-independent checks for whether a key is a suitable
 /// candidate, but not any algorithm-specific checks (e.g. required key parameters, key length,
 /// etc.). Those will have to be checked by the caller.
+#[expect(
+    clippy::result_large_err,
+    reason = "Ok has a CoseKey, so making Err smaller wouldn't save much"
+)]
 pub(crate) fn determine_key_candidates<'a, CKP: KeyProvider, CE: Display>(
     key_provider: &'a CKP,
     protected: Option<&'a Header>,
@@ -138,16 +142,14 @@ pub(crate) fn determine_key_candidates<'a, CKP: KeyProvider, CE: Display>(
         }
         let chosen_alg = determine_algorithm(Some(k_borrow), protected, unprotected)
             .map_err(|e| (k_borrow.clone(), e))?;
-        if let Some(key_alg) = k_borrow.alg.as_ref() {
-            if Algorithm::Assigned(chosen_alg) != *key_alg {
-                return Err((
-                    k_borrow.clone(),
-                    CoseCipherError::KeyAlgorithmMismatch(
-                        key_alg.clone(),
-                        Algorithm::Assigned(chosen_alg),
-                    ),
-                ));
-            }
+        if let Some(key_alg) = k_borrow.alg.as_ref() && Algorithm::Assigned(chosen_alg) != *key_alg {
+            return Err((
+                k_borrow.clone(),
+                CoseCipherError::KeyAlgorithmMismatch(
+                    key_alg.clone(),
+                    Algorithm::Assigned(chosen_alg),
+                ),
+            ));
         }
         Ok((k_borrow.to_owned(), chosen_alg))
     })

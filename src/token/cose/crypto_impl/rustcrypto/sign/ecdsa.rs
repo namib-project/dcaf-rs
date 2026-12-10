@@ -8,13 +8,13 @@
  *
  * SPDX-License-Identifier: MIT OR Apache-2.0
  */
-use coset::{iana, Algorithm};
+use coset::{Algorithm, iana};
 use digest::const_oid::ObjectIdentifier;
 use digest::{Digest, FixedOutput};
 use ecdsa::signature::{DigestSigner, Verifier};
 use ecdsa::{
-    DigestAlgorithm, EcdsaCurve, Signature, SignatureWithOid, SigningKey, VerifyingKey,
-    ECDSA_SHA256_OID, ECDSA_SHA384_OID, ECDSA_SHA512_OID,
+    DigestAlgorithm, ECDSA_SHA256_OID, ECDSA_SHA384_OID, ECDSA_SHA512_OID, EcdsaCurve, Signature,
+    SignatureWithOid, SigningKey, VerifyingKey,
 };
 use elliptic_curve::ops::Invert;
 use elliptic_curve::sec1::{FromSec1Point, ModulusSize, ToSec1Point};
@@ -64,7 +64,7 @@ impl<RNG: CryptoRng> RustCryptoContext<RNG> {
             a => {
                 return Err(CoseCipherError::UnsupportedAlgorithm(Algorithm::Assigned(
                     a,
-                )))
+                )));
             }
         };
 
@@ -152,18 +152,9 @@ impl<RNG: CryptoRng> RustCryptoContext<RNG> {
         FieldBytesSize<CRV>: ModulusSize,
         AffinePoint<CRV>: FromSec1Point<CRV> + ToSec1Point<CRV>,
     {
-        if key.x.is_none() || (key.y.is_none() && key.sign.is_none()) {
-            // According to the contract provided by the calling COSE library, D must be set, so we
-            // can attempt to reconstruct the public key from the private key.
-            SecretKey::from_slice(key.d.expect(
-                "invalid EC2 key was provided, at least one of the key parameters must be set",
-            ))
-            .map(|sc| VerifyingKey::from(sc.public_key()))
-            .map_err(CoseCipherError::from)
-        } else {
-            // x must be Some here due to the previous condition.
-            // TODO: if let chain
-            let x = key.x.unwrap();
+        if let Some(x) = key.x
+            && (key.y.is_some() || key.sign.is_some())
+        {
             // SEC 1 point encoding (SEC 1, Section 2.3.3)
             let mut sec1_point = Vec::with_capacity(1 + 2 * x.len());
             if let Some(y) = key.y {
@@ -177,6 +168,14 @@ impl<RNG: CryptoRng> RustCryptoContext<RNG> {
             PublicKey::<CRV>::from_sec1_bytes(&sec1_point)
                 .map(VerifyingKey::from)
                 .map_err(|_| CoseCipherError::Other(CoseRustCryptoCipherError::InvalidPoint))
+        } else {
+            // According to the contract provided by the calling COSE library, D must be set, so we
+            // can attempt to reconstruct the public key from the private key.
+            SecretKey::from_slice(key.d.expect(
+                "invalid EC2 key was provided, at least one of the key parameters must be set",
+            ))
+            .map(|sc| VerifyingKey::from(sc.public_key()))
+            .map_err(CoseCipherError::from)
         }
     }
 

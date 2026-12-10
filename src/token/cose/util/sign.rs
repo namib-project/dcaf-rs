@@ -28,9 +28,7 @@ pub(crate) fn ensure_valid_ecdsa_key<BE: Display>(
     // Checks according to RFC 9053, Section 2.1 or RFC 8812, Section 3.2.
 
     // Key type must be EC2
-    let ec2_key = if let CoseParsedKey::Ec2(ec2_key) = parsed_key {
-        ec2_key
-    } else {
+    let CoseParsedKey::Ec2(ec2_key) = parsed_key else {
         return Err(CoseCipherError::KeyTypeAlgorithmMismatch(
             parsed_key.as_ref().kty.clone(),
             Algorithm::Assigned(algorithm),
@@ -38,13 +36,11 @@ pub(crate) fn ensure_valid_ecdsa_key<BE: Display>(
     };
 
     // If algorithm in key is set, it must match our algorithm
-    if let Some(key_alg) = &ec2_key.as_ref().alg {
-        if key_alg != &Algorithm::Assigned(algorithm) {
-            return Err(CoseCipherError::KeyAlgorithmMismatch(
-                key_alg.clone(),
-                Algorithm::Assigned(algorithm),
-            ));
-        }
+    if let Some(key_alg) = &ec2_key.as_ref().alg && key_alg != &Algorithm::Assigned(algorithm) {
+        return Err(CoseCipherError::KeyAlgorithmMismatch(
+            key_alg.clone(),
+            Algorithm::Assigned(algorithm),
+        ));
     }
 
     // Key must contain private key information to perform signature, and either D or X and Y to

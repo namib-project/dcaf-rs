@@ -10,9 +10,9 @@
  */
 
 use crate::error::CoseCipherError;
-use crate::token::cose::crypto_impl::openssl::{CoseOpensslCipherError, OpensslContext};
-use crate::token::cose::{crypto_impl, CoseEc2Key, EllipticCurve};
 use crate::token::SignCryptoBackend;
+use crate::token::cose::crypto_impl::openssl::{CoseOpensslCipherError, OpensslContext};
+use crate::token::cose::{CoseEc2Key, EllipticCurve, crypto_impl};
 use alloc::vec::Vec;
 use coset::iana;
 use openssl::bn::BigNum;
@@ -83,7 +83,7 @@ fn sign_ecdsa(
     key: &CoseEc2Key<'_, CoseOpensslCipherError>,
     target: &[u8],
 ) -> Result<Vec<u8>, CoseCipherError<CoseOpensslCipherError>> {
-    let private_key = cose_ec2_to_ec_private_key(key, group).map_err(CoseCipherError::from)?;
+    let private_key = cose_ec2_to_ec_private_key(key, group)?;
 
     let mut signer = Signer::new(
         hash,
@@ -126,7 +126,7 @@ fn verify_ecdsa(
     signature: &[u8],
     signed_data: &[u8],
 ) -> Result<(), CoseCipherError<CoseOpensslCipherError>> {
-    let public_key = cose_ec2_to_ec_public_key(key, group).map_err(CoseCipherError::from)?;
+    let public_key = cose_ec2_to_ec_public_key(key, group)?;
     let pkey = PKey::from_ec_key(public_key).map_err(CoseOpensslCipherError::from)?;
 
     let mut verifier = Verifier::new(hash, &pkey).map_err(CoseOpensslCipherError::from)?;

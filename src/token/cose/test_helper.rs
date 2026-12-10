@@ -46,32 +46,23 @@ where
                 _ => return Err(de::Error::custom("COSE key does not have valid curve")),
             };
 
-            let x = if let Some(v) = key_obj
+            let Some(x) = key_obj
                 .get("x")
                 .and_then(Value::as_str)
-                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok())
-            {
-                v
-            } else {
+                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok()) else {
                 return Err(de::Error::custom("COSE key does not have valid x"));
             };
 
-            let y = if let Some(v) = key_obj
+            let Some(y) = key_obj
                 .get("y")
                 .and_then(Value::as_str)
-                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok())
-            {
-                v
-            } else {
+                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok()) else {
                 return Err(de::Error::custom("COSE key does not have valid y"));
             };
-            let d = if let Some(v) = key_obj
+            let Some(d) = key_obj
                 .get("d")
                 .and_then(Value::as_str)
-                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok())
-            {
-                v
-            } else {
+                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok()) else {
                 return Err(de::Error::custom("COSE key does not have valid d"));
             };
 
@@ -84,13 +75,10 @@ where
             Ok(builder.build())
         }
         Some("oct") => {
-            let k = if let Some(v) = key_obj
+            let Some(k) = key_obj
                 .get("k")
                 .and_then(Value::as_str)
-                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok())
-            {
-                v
-            } else {
+                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok()) else {
                 return Err(de::Error::custom("COSE key does not have valid k"));
             };
 
@@ -148,12 +136,9 @@ fn deserialize_header<'de, D>(deserializer: D) -> Result<Option<Header>, D::Erro
 where
     D: Deserializer<'de>,
 {
-    let hdr_obj =
-        if let Some(hdr) = Option::<serde_json::Map<String, Value>>::deserialize(deserializer)? {
-            hdr
-        } else {
-            return Ok(None);
-        };
+    let Some(hdr_obj) = Option::<serde_json::Map<String, Value>>::deserialize(deserializer)? else {
+        return Ok(None);
+    };
 
     let mut builder = HeaderBuilder::new();
 
@@ -199,9 +184,7 @@ fn deserialize_algorithm<'de, D>(deserializer: D) -> Result<Option<Algorithm>, D
 where
     D: Deserializer<'de>,
 {
-    let alg = if let Some(alg) = Option::<Value>::deserialize(deserializer)? {
-        alg
-    } else {
+    let Some(alg) = Option::<Value>::deserialize(deserializer)? else {
         return Ok(None);
     };
     Ok(string_to_algorithm::<D>(alg.as_str())?.map(Algorithm::Assigned))
@@ -583,7 +566,7 @@ pub(crate) fn apply_attribute_failures(
                 }
             }
             Some(Value::String(v)) => {
-                let cbor_value = ciborium::Value::Text(v.to_string());
+                let cbor_value = ciborium::Value::Text(v.clone());
                 match Algorithm::from_cbor_value(cbor_value) {
                     Ok(value) => {
                         header.alg = Some(value);

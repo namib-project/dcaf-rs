@@ -41,9 +41,7 @@ pub(crate) fn ensure_valid_symmetric_key<BE: Display>(
     // Checks according to RFC 9053, Sections 3.2, 4.1 and 4.2.
 
     // Key type must be symmetric.
-    let symm_key = if let CoseParsedKey::Symmetric(symm_key) = parsed_key {
-        symm_key
-    } else {
+    let CoseParsedKey::Symmetric(symm_key) = parsed_key else {
         return Err(CoseCipherError::KeyTypeAlgorithmMismatch(
             parsed_key.as_ref().kty.clone(),
             Algorithm::Assigned(algorithm),
@@ -51,13 +49,11 @@ pub(crate) fn ensure_valid_symmetric_key<BE: Display>(
     };
 
     // Algorithm in key must match algorithm to use.
-    if let Some(key_alg) = &symm_key.as_ref().alg {
-        if key_alg != &Algorithm::Assigned(algorithm) {
-            return Err(CoseCipherError::KeyAlgorithmMismatch(
-                key_alg.clone(),
-                Algorithm::Assigned(algorithm),
-            ));
-        }
+    if let Some(key_alg) = &symm_key.as_ref().alg && key_alg != &Algorithm::Assigned(algorithm) {
+        return Err(CoseCipherError::KeyAlgorithmMismatch(
+            key_alg.clone(),
+            Algorithm::Assigned(algorithm),
+        ));
     }
 
     // For algorithms that we know, check the key length (would lead to a cipher error later on).

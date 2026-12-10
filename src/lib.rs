@@ -183,7 +183,8 @@
     clippy::doc_markdown,
     clippy::module_name_repetitions,
     clippy::wildcard_imports,
-    clippy::type_complexity
+    clippy::type_complexity,
+    clippy::doc_overindented_list_items
 )]
 #![cfg_attr(not(feature = "std"), no_std)]
 

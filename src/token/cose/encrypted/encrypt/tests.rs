@@ -95,7 +95,7 @@ impl<B: CryptoBackend + EncryptCryptoBackend + KeyDistributionCryptoBackend> Cos
 
         // Need to generate an IV. Have to do this quite uglily, because we have implemented our IV
         // generation on the header builder only.
-        let alg = if let Algorithm::Assigned(alg) = encrypt_cfg
+        let Algorithm::Assigned(alg) = encrypt_cfg
             .protected
             .as_ref()
             .or(encrypt_cfg.unprotected.as_ref())
@@ -103,9 +103,7 @@ impl<B: CryptoBackend + EncryptCryptoBackend + KeyDistributionCryptoBackend> Cos
             .alg
             .as_ref()
             .unwrap()
-        {
-            alg
-        } else {
+        else {
             panic!("unknown/invalid algorithm in test case")
         };
 
