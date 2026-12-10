@@ -14,10 +14,10 @@ use coset::{CoseSign, CoseSignBuilder, CoseSignature};
 use alloc::vec::Vec;
 
 use crate::error::CoseCipherError;
+use crate::token::cose::SignCryptoBackend;
 use crate::token::cose::aad::AadProvider;
 use crate::token::cose::key::KeyProvider;
 use crate::token::cose::signed;
-use crate::token::cose::SignCryptoBackend;
 
 #[cfg(all(test, feature = "std"))]
 mod tests;

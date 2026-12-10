@@ -20,7 +20,7 @@ use coset::{CoseMac0, CoseMac0Builder, Header};
 use crate::error::CoseCipherError;
 use crate::token::cose::aad::AadProvider;
 use crate::token::cose::key::KeyProvider;
-use crate::token::cose::maced::{try_compute, try_verify, MacCryptoBackend};
+use crate::token::cose::maced::{MacCryptoBackend, try_compute, try_verify};
 
 #[cfg(all(test, feature = "std"))]
 mod tests;

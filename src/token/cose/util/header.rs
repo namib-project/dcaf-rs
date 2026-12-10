@@ -15,7 +15,7 @@ use core::fmt::Display;
 
 use alloc::borrow::Borrow;
 use coset::iana::EnumI64;
-use coset::{iana, Algorithm, CoseKey, Header, KeyOperation, Label};
+use coset::{Algorithm, CoseKey, Header, KeyOperation, Label, iana};
 
 use crate::error::CoseCipherError;
 use crate::token::cose::key::KeyProvider;
@@ -111,6 +111,10 @@ pub(crate) fn determine_algorithm<CE: Display>(
 /// This function performs the algorithm-independent checks for whether a key is a suitable
 /// candidate, but not any algorithm-specific checks (e.g. required key parameters, key length,
 /// etc.). Those will have to be checked by the caller.
+#[expect(
+    clippy::result_large_err,
+    reason = "Ok has a CoseKey, so making Err smaller wouldn't save much"
+)]
 pub(crate) fn determine_key_candidates<'a, CKP: KeyProvider, CE: Display>(
     key_provider: &'a CKP,
     protected: Option<&'a Header>,
@@ -126,7 +130,7 @@ pub(crate) fn determine_key_candidates<'a, CKP: KeyProvider, CE: Display>(
     key_provider.lookup_key(key_id).map(move |k| {
         let k_borrow: &CoseKey = k.borrow();
         if !k_borrow.key_ops.is_empty()
-            && k_borrow.key_ops.intersection(&operation).next().is_some()
+            && k_borrow.key_ops.intersection(&operation).next().is_none()
         {
             return Err((
                 k_borrow.clone(),
@@ -138,17 +142,20 @@ pub(crate) fn determine_key_candidates<'a, CKP: KeyProvider, CE: Display>(
         }
         let chosen_alg = determine_algorithm(Some(k_borrow), protected, unprotected)
             .map_err(|e| (k_borrow.clone(), e))?;
-        if let Some(key_alg) = k_borrow.alg.as_ref() {
-            if Algorithm::Assigned(chosen_alg) != *key_alg {
-                return Err((
-                    k_borrow.clone(),
-                    CoseCipherError::KeyAlgorithmMismatch(
-                        key_alg.clone(),
-                        Algorithm::Assigned(chosen_alg),
-                    ),
-                ));
-            }
+        if let Some(key_alg) = k_borrow.alg.as_ref()
+            && Algorithm::Assigned(chosen_alg) != *key_alg
+        {
+            return Err((
+                k_borrow.clone(),
+                CoseCipherError::KeyAlgorithmMismatch(
+                    key_alg.clone(),
+                    Algorithm::Assigned(chosen_alg),
+                ),
+            ));
         }
         Ok((k_borrow.to_owned(), chosen_alg))
     })
 }
+
+#[cfg(test)]
+mod tests;

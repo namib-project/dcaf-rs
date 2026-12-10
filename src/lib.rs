@@ -183,9 +183,22 @@
     clippy::doc_markdown,
     clippy::module_name_repetitions,
     clippy::wildcard_imports,
-    clippy::type_complexity
+    clippy::type_complexity,
+    clippy::doc_overindented_list_items
 )]
 #![cfg_attr(not(feature = "std"), no_std)]
+#![cfg_attr(docsrs, feature(doc_cfg))]
+// These aliases from build.rs are irrelevant for users
+#![cfg_attr(
+    docsrs,
+    doc(auto_cfg(hide(
+        rustcrypto_base,
+        rustcrypto_encrypt_base,
+        rustcrypto_sign_base,
+        rustcrypto_key_distribution_base,
+        rustcrypto_mac_base
+    )))
+)]
 
 #[macro_use]
 extern crate alloc;

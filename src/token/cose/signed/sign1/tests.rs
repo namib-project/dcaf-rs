@@ -13,14 +13,15 @@ use std::path::PathBuf;
 use coset::{CoseError, CoseKey, CoseSign1, CoseSign1Builder, Header};
 use rstest::rstest;
 
+use crate::token::cose::CryptoBackend;
+use crate::token::cose::SignCryptoBackend;
 use crate::token::cose::signed::CoseSign1BuilderExt;
 use crate::token::cose::signed::CoseSign1Ext;
 use crate::token::cose::test_helper::{
-    apply_attribute_failures, apply_header_failures, perform_cose_reference_output_test,
-    perform_cose_self_signed_test, serialize_cose_with_failures, CoseStructTestHelper, TestCase,
+    CoseStructTestHelper, TestCase, apply_attribute_failures, apply_header_failures,
+    perform_cose_reference_output_test, perform_cose_self_signed_test,
+    serialize_cose_with_failures,
 };
-use crate::token::cose::CryptoBackend;
-use crate::token::cose::SignCryptoBackend;
 
 #[cfg(feature = "openssl")]
 use crate::token::cose::test_helper::openssl_ctx;

@@ -573,8 +573,8 @@ where
 
 #[cfg(feature = "std")]
 mod std_error {
+    use core::error::Error;
     use core::fmt::Debug;
-    use std::error::Error;
 
     use crate::endpoints::creation_hint::AuthServerRequestCreationHintBuilderError;
     use crate::endpoints::token_req::AccessTokenRequestBuilderError;
