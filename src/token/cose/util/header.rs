@@ -130,7 +130,7 @@ pub(crate) fn determine_key_candidates<'a, CKP: KeyProvider, CE: Display>(
     key_provider.lookup_key(key_id).map(move |k| {
         let k_borrow: &CoseKey = k.borrow();
         if !k_borrow.key_ops.is_empty()
-            && k_borrow.key_ops.intersection(&operation).next().is_some()
+            && k_borrow.key_ops.intersection(&operation).next().is_none()
         {
             return Err((
                 k_borrow.clone(),
