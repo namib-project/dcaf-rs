@@ -75,13 +75,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
       - uses: giraffate/clippy-action@main
         with:
           reporter: 'github-check'
-          clippy_flags: --no-deps --all-features
+          clippy_flags: --no-deps --all-features --all-targets
           level: warning
           fail_on_error: true
 
