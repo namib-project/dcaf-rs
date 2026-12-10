@@ -664,11 +664,11 @@ mod conversion {
             );
             if let Some(separator) = separator {
                 let split = self.0.split(move |x| x == &separator);
-                if self.0.first().as_ref().is_none_or(|x| **x == separator) {
+                if self.0.first().is_none_or(|x| *x == separator) {
                     Err(InvalidBinaryEncodedScopeError::StartsWithSeparator(
                         separator,
                     ))
-                } else if self.0.last().as_ref().is_none_or(|x| **x == separator) {
+                } else if self.0.last().is_none_or(|x| *x == separator) {
                     Err(InvalidBinaryEncodedScopeError::EndsWithSeparator(separator))
                 } else if self.0.windows(2).any(|x| x[0] == x[1] && x[1] == separator) {
                     Err(InvalidBinaryEncodedScopeError::ConsecutiveSeparators(
@@ -1101,7 +1101,7 @@ mod conversion {
                 )?)),
                 Value::Text(t) => Ok(Scope::TextEncoded(TextEncodedScope::try_from(t.as_str())?)),
                 Value::Array(a) => {
-                    if a.first().as_ref().is_some_and(|x| x.is_text()) {
+                    if a.first().is_some_and(Value::is_text) {
                         // Special handling for libdcaf
                         Ok(Scope::LibdcafEncoded(LibdcafEncodedScope(
                             AifEncodedScopeElement::try_from(Value::Array(a))?,

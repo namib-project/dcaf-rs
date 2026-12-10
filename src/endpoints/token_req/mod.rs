@@ -530,9 +530,6 @@ pub enum ErrorCode {
 /// # }
 /// # Ok::<(), Box<dyn Error>>(())
 /// ```
-///
-/// [^cbor]: Note that abbreviations aren't used here, so keep in mind that the labels are really
-/// integers instead of strings.
 #[derive(Debug, PartialEq, Eq, Hash, Clone, Builder)]
 #[builder(
     no_std,

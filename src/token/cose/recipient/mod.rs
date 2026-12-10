@@ -829,7 +829,6 @@ impl CoseRecipientExt for CoseRecipient {
                 Some(&self.protected.header),
                 Some(&self.unprotected),
             )
-            .as_ref()
             .is_some_and(|v| !v.is_empty())
         {
             return Err(CoseCipherError::AadUnsupported);

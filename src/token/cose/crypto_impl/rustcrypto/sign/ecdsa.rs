@@ -152,31 +152,23 @@ impl<RNG: CryptoRng> RustCryptoContext<RNG> {
         FieldBytesSize<CRV>: ModulusSize,
         AffinePoint<CRV>: FromSec1Point<CRV> + ToSec1Point<CRV>,
     {
-        if let Some(x) = key.x
-            && (key.y.is_some() || key.sign.is_some())
-        {
-            // SEC 1 point encoding (SEC 1, Section 2.3.3)
-            let mut sec1_point = Vec::with_capacity(1 + 2 * x.len());
-            if let Some(y) = key.y {
-                sec1_point.push(0x04);
-                sec1_point.extend_from_slice(x);
-                sec1_point.extend_from_slice(y);
-            } else {
-                sec1_point.push(0x02 | u8::from(key.sign.unwrap()));
-                sec1_point.extend_from_slice(x);
+        // SEC 1 point encoding (SEC 1, Section 2.3.3)
+        let sec1_point = match (key.x, key.y, key.sign) {
+            (Some(x), Some(y), _) => [&[0x04][..], x, y].concat(),
+            (Some(x), None, Some(sign)) => [&[0x02 | u8::from(sign)][..], x].concat(),
+            _ => {
+                // According to the contract provided by the calling COSE library, D must be set, so we
+                // can attempt to reconstruct the public key from the private key.
+                return SecretKey::from_slice(key.d.expect(
+                    "invalid EC2 key was provided, at least one of the key parameters must be set",
+                ))
+                .map(|sc| VerifyingKey::from(sc.public_key()))
+                .map_err(CoseCipherError::from);
             }
-            PublicKey::<CRV>::from_sec1_bytes(&sec1_point)
-                .map(VerifyingKey::from)
-                .map_err(|_| CoseCipherError::Other(CoseRustCryptoCipherError::InvalidPoint))
-        } else {
-            // According to the contract provided by the calling COSE library, D must be set, so we
-            // can attempt to reconstruct the public key from the private key.
-            SecretKey::from_slice(key.d.expect(
-                "invalid EC2 key was provided, at least one of the key parameters must be set",
-            ))
-            .map(|sc| VerifyingKey::from(sc.public_key()))
-            .map_err(CoseCipherError::from)
-        }
+        };
+        PublicKey::<CRV>::from_sec1_bytes(&sec1_point)
+            .map(VerifyingKey::from)
+            .map_err(|_| CoseCipherError::Other(CoseRustCryptoCipherError::InvalidPoint))
     }
 
     /// Convert a private COSE EC2 key to its RustCrypto representation.

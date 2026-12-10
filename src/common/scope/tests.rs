@@ -65,11 +65,11 @@ mod text {
         ];
 
         for input in empty_arrays {
-            assert!(
-                !TextEncodedScope::try_from(input)
+            assert_ne!(
+                TextEncodedScope::try_from(input)
                     .expect_err("must be error")
-                    .to_string()
-                    .is_empty()
+                    .to_string(),
+                ""
             );
         }
     }
@@ -87,11 +87,11 @@ mod text {
             "   spaces   wherever  you    look   ",
         ];
         for input in invalid_inputs {
-            assert!(
-                !TextEncodedScope::try_from(input)
+            assert_ne!(
+                TextEncodedScope::try_from(input)
                     .expect_err("must be error")
-                    .to_string()
-                    .is_empty()
+                    .to_string(),
+                ""
             );
         }
     }
@@ -109,11 +109,11 @@ mod text {
             "within\\word",
         ];
         for input in invalid_inputs {
-            assert!(
-                !TextEncodedScope::try_from(input)
+            assert_ne!(
+                TextEncodedScope::try_from(input)
                     .expect_err("must be error")
-                    .to_string()
-                    .is_empty()
+                    .to_string(),
+                ""
             );
         }
 
@@ -139,11 +139,11 @@ mod text {
             vec!["normal", "in\\word"],
         ];
         for input in invalid_arrays {
-            assert!(
-                !TextEncodedScope::try_from(input)
+            assert_ne!(
+                TextEncodedScope::try_from(input)
                     .expect_err("must be error")
-                    .to_string()
-                    .is_empty()
+                    .to_string(),
+                ""
             );
         }
     }
@@ -352,11 +352,11 @@ mod aif {
             0xFFFF_FFFF_FFFF_FFFF, // maximum
         ];
         for invalid in invalids {
-            assert!(
-                !AifEncodedScope::try_from(vec![("whatever".to_string(), invalid)])
+            assert_ne!(
+                AifEncodedScope::try_from(vec![("whatever".to_string(), invalid)])
                     .expect_err("must be error")
-                    .to_string()
-                    .is_empty()
+                    .to_string(),
+                ""
             );
         }
     }
@@ -447,11 +447,11 @@ mod libdcaf {
             0xFFFF_FFFF_FFFF_FFFF, // maximum
         ];
         for invalid in invalids {
-            assert!(
-                !LibdcafEncodedScope::try_from_bits("whatever".to_string(), invalid)
+            assert_ne!(
+                LibdcafEncodedScope::try_from_bits("whatever".to_string(), invalid)
                     .expect_err("must be error")
-                    .to_string()
-                    .is_empty()
+                    .to_string(),
+                ""
             );
         }
     }
@@ -537,12 +537,12 @@ mod binary {
         // Assuming 0 is separator
         let empty_vecs = vec![vec![0], vec![0, 0], vec![0, 0, 0]];
         for vec in empty_vecs {
-            assert!(
-                !BinaryEncodedScope::try_from(vec.as_slice())?
+            assert_ne!(
+                BinaryEncodedScope::try_from(vec.as_slice())?
                     .elements(Some(0))
                     .expect_err("must be error")
-                    .to_string()
-                    .is_empty()
+                    .to_string(),
+                ""
             );
             // If the separator is something else, the result should just contain the vec
             // as a single element.
@@ -574,12 +574,12 @@ mod binary {
             vec![0, 0, 0xDC, 0, 0, 0xAF, 0, 0],
         ];
         for vec in invalid {
-            assert!(
-                !BinaryEncodedScope::try_from(vec.as_slice())?
+            assert_ne!(
+                BinaryEncodedScope::try_from(vec.as_slice())?
                     .elements(Some(0))
                     .expect_err("must be error")
-                    .to_string()
-                    .is_empty()
+                    .to_string(),
+                ""
             );
             // If the separator is something else, the result should just contain the vec
             // as a single element.
@@ -622,11 +622,11 @@ mod binary {
             Value::Map(vec![]),
         ];
         for value in invalid_values {
-            assert!(
-                !Scope::try_from(value)
+            assert_ne!(
+                Scope::try_from(value)
                     .expect_err("must be error")
-                    .to_string()
-                    .is_empty()
+                    .to_string(),
+                ""
             );
         }
         Ok(())
