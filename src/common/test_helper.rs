@@ -16,7 +16,7 @@ use core::convert::identity;
 use core::fmt::{Debug, Display};
 
 use coset::{iana, CoseKey};
-use rand::{CryptoRng, Rng};
+use rand::CryptoRng;
 
 use crate::common::cbor_map::ToCborMap;
 use crate::error::CoseCipherError;
@@ -66,7 +66,7 @@ where
         .serialize_into(&mut result)
         .map_err(|x| x.to_string())?;
     #[cfg(feature = "std")]
-    println!("Result: {:?}, Original: {:?}", hex::encode(&result), &copy);
+    println!("Result: {:?}, Original: {:?}", hex::encode(&result), copy);
     assert_eq!(
         &result,
         &hex::decode(expected_hex).map_err(|x| x.to_string())?
@@ -139,14 +139,14 @@ impl MockCipherEcdsaParams {
 ///
 /// Due to the way this cryptographic backend works, created COSE objects can only be
 /// "authenticated" by the `MockCipher` instance they were created with.
-pub(crate) struct MockCipher<R: CryptoRng + Rng> {
+pub(crate) struct MockCipher<R: CryptoRng> {
     rng: R,
     aes_gcm_inputs: BTreeMap<Vec<u8>, (MockCipherAeadParams, Vec<u8>)>,
     aes_kw_inputs: BTreeMap<Vec<u8>, (MockCipherAeadParams, Vec<u8>)>,
     ecdsa_inputs: BTreeMap<Vec<u8>, MockCipherEcdsaParams>,
 }
 
-impl<R: CryptoRng + Rng> MockCipher<R> {
+impl<R: CryptoRng> MockCipher<R> {
     pub fn new(rng: R) -> MockCipher<R> {
         MockCipher {
             rng,
@@ -157,7 +157,7 @@ impl<R: CryptoRng + Rng> MockCipher<R> {
     }
 }
 
-impl<R: CryptoRng + Rng> CryptoBackend for MockCipher<R> {
+impl<R: CryptoRng> CryptoBackend for MockCipher<R> {
     type Error = Infallible;
 
     fn generate_rand(&mut self, buf: &mut [u8]) -> Result<(), Self::Error> {
@@ -166,7 +166,7 @@ impl<R: CryptoRng + Rng> CryptoBackend for MockCipher<R> {
     }
 }
 
-impl<R: CryptoRng + Rng> EncryptCryptoBackend for MockCipher<R> {
+impl<R: CryptoRng> EncryptCryptoBackend for MockCipher<R> {
     fn encrypt_aes_gcm(
         &mut self,
         algorithm: iana::Algorithm,
@@ -208,7 +208,7 @@ impl<R: CryptoRng + Rng> EncryptCryptoBackend for MockCipher<R> {
     }
 }
 
-impl<R: CryptoRng + Rng> SignCryptoBackend for MockCipher<R> {
+impl<R: CryptoRng> SignCryptoBackend for MockCipher<R> {
     fn sign_ecdsa(
         &mut self,
         alg: iana::Algorithm,
@@ -244,7 +244,7 @@ impl<R: CryptoRng + Rng> SignCryptoBackend for MockCipher<R> {
     }
 }
 
-impl<R: Rng + CryptoRng> KeyDistributionCryptoBackend for MockCipher<R> {
+impl<R: CryptoRng> KeyDistributionCryptoBackend for MockCipher<R> {
     fn aes_key_wrap(
         &mut self,
         algorithm: iana::Algorithm,

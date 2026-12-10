@@ -8,47 +8,50 @@
  *
  * SPDX-License-Identifier: MIT OR Apache-2.0
  */
-use aes::cipher::{BlockCipher, BlockDecrypt, BlockEncrypt, BlockSizeUser};
+use aes::cipher::{BlockCipherDecrypt, BlockCipherEncrypt, KeyInit};
 use aes::{Aes128, Aes192, Aes256};
-use aes_kw::Kek;
+use aes_kw::{AesKw, IV_LEN};
 use coset::{iana, Algorithm};
-use crypto_common::{Key, KeyInit};
-use rand::{CryptoRng, RngCore};
+use rand::CryptoRng;
 use typenum::consts::U16;
 
 use crate::error::CoseCipherError;
 use crate::token::cose::{CoseSymmetricKey, CryptoBackend};
 
 use super::RustCryptoContext;
+use alloc::vec;
 use alloc::vec::Vec;
 
-impl<RNG: RngCore + CryptoRng> RustCryptoContext<RNG> {
+/// Default initial value for AES key wrap (see RFC 3394, Section 2.2.3.1).
+const DEFAULT_IV: [u8; IV_LEN] = [0xA6; IV_LEN];
+
+impl<RNG: CryptoRng> RustCryptoContext<RNG> {
     /// Perform an AES key wrap operation on the key contained in `plaintext` which is wrapped
     /// using the key encryption key `key` using the AES variant provided as `AES`.
-    fn aes_key_wrap_with_alg<
-        AES: KeyInit + BlockCipher + BlockSizeUser<BlockSize = U16> + BlockEncrypt + BlockDecrypt,
-    >(
+    fn aes_key_wrap_with_alg<AES: KeyInit + BlockCipherEncrypt<BlockSize = U16>>(
         key: &CoseSymmetricKey<'_, <Self as CryptoBackend>::Error>,
         plaintext: &[u8],
     ) -> Result<Vec<u8>, CoseCipherError<<Self as CryptoBackend>::Error>> {
-        let key = Key::<AES>::from_slice(key.k);
-        let key_wrap = Kek::<AES>::new(key);
-        key_wrap.wrap_vec(plaintext).map_err(CoseCipherError::from)
+        // Key length must have been validated by caller as per the API contract of
+        // `KeyDistributionCryptoBackend`.
+        let key_wrap = AesKw::<AES>::new_from_slice(key.k).expect("key length invalid");
+        let mut wrapped = vec![0; plaintext.len() + IV_LEN];
+        key_wrap.wrap_key(plaintext, &mut wrapped)?;
+        Ok(wrapped)
     }
 
     /// Perform an AES key unwrap operation on the key contained in `ciphertext` which is wrapped
     /// using the key encryption key `key` using the AES variant provided as `AES`.
-    fn aes_key_unwrap_with_alg<
-        AES: KeyInit + BlockCipher + BlockSizeUser<BlockSize = U16> + BlockEncrypt + BlockDecrypt,
-    >(
+    fn aes_key_unwrap_with_alg<AES: KeyInit + BlockCipherDecrypt<BlockSize = U16>>(
         key: &CoseSymmetricKey<'_, <Self as CryptoBackend>::Error>,
         ciphertext: &[u8],
     ) -> Result<Vec<u8>, CoseCipherError<<Self as CryptoBackend>::Error>> {
-        let key = Key::<AES>::from_slice(key.k);
-        let key_wrap = Kek::<AES>::new(key);
-        key_wrap
-            .unwrap_vec(ciphertext)
-            .map_err(CoseCipherError::from)
+        // Key length must have been validated by caller as per the API contract of
+        // `KeyDistributionCryptoBackend`.
+        let key_wrap = AesKw::<AES>::new_from_slice(key.k).expect("key length invalid");
+        let mut unwrapped = vec![0; ciphertext.len().saturating_sub(IV_LEN)];
+        key_wrap.unwrap_key(ciphertext, &mut unwrapped)?;
+        Ok(unwrapped)
     }
 
     /// Perform an AES key wrap operation on the key contained in `plaintext` which is wrapped
@@ -60,7 +63,7 @@ impl<RNG: RngCore + CryptoRng> RustCryptoContext<RNG> {
         plaintext: &[u8],
         iv: &[u8],
     ) -> Result<Vec<u8>, CoseCipherError<<Self as CryptoBackend>::Error>> {
-        if iv != aes_kw::IV {
+        if iv != DEFAULT_IV {
             // IV for AES key wrap is not set by user, but by dcaf-rs.
             // This indicates some weird/unknown variation of an AES-KW algorithm, or something went
             // really wrong.
@@ -87,7 +90,7 @@ impl<RNG: RngCore + CryptoRng> RustCryptoContext<RNG> {
         ciphertext: &[u8],
         iv: &[u8],
     ) -> Result<Vec<u8>, CoseCipherError<<Self as CryptoBackend>::Error>> {
-        if iv != aes_kw::IV {
+        if iv != DEFAULT_IV {
             // IV for AES key wrap is not set by user, but by dcaf-rs.
             // This indicates some weird/unknown variation of an AES-KW algorithm, or something went
             // really wrong.

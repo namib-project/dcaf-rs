@@ -12,7 +12,6 @@ use aes::{Aes128, Aes256};
 use ccm::Ccm;
 use coset::{iana, Algorithm};
 use rand::CryptoRng;
-use rand::RngCore;
 use typenum::consts::{U13, U16, U7, U8};
 
 use crate::error::CoseCipherError;
@@ -21,7 +20,7 @@ use crate::token::cose::{CoseSymmetricKey, CryptoBackend};
 use super::RustCryptoContext;
 use alloc::vec::Vec;
 
-impl<RNG: RngCore + CryptoRng> RustCryptoContext<RNG> {
+impl<RNG: CryptoRng> RustCryptoContext<RNG> {
     /// Perform an AES-CCM encryption operation on `plaintext` and the additional authenticated
     /// data `aad` using the given `iv` and `key` with the given `algorithm` variant of AES-GCM.
     pub(super) fn encrypt_aes_ccm(

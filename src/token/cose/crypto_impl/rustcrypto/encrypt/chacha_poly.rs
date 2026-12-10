@@ -14,9 +14,8 @@ use crate::token::cose::{CoseSymmetricKey, CryptoBackend};
 use alloc::vec::Vec;
 use chacha20poly1305::ChaCha20Poly1305;
 use rand::CryptoRng;
-use rand::RngCore;
 
-impl<RNG: RngCore + CryptoRng> RustCryptoContext<RNG> {
+impl<RNG: CryptoRng> RustCryptoContext<RNG> {
     /// Perform a ChaCha20/Poly1305 encryption operation on `plaintext` and the additional
     /// authenticated data `aad` using the given `iv` and `key`.
     pub(super) fn encrypt_chacha20_poly1305(
