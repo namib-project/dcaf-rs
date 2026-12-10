@@ -16,7 +16,7 @@ use coset::{CoseMac, CoseMacBuilder, EncryptionContext, Header};
 use crate::error::CoseCipherError;
 use crate::token::cose::aad::AadProvider;
 use crate::token::cose::key::KeyProvider;
-use crate::token::cose::maced::{try_compute, try_verify, MacCryptoBackend};
+use crate::token::cose::maced::{MacCryptoBackend, try_compute, try_verify};
 use crate::token::cose::recipient::CoseNestedRecipientSearchContext;
 use crate::token::cose::recipient::KeyDistributionCryptoBackend;
 

@@ -13,22 +13,22 @@ use core::fmt::Debug;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
+use crate::token::cose::CryptoBackend;
 #[cfg(feature = "openssl")]
 use crate::token::cose::crypto_impl::openssl::OpensslContext;
 #[cfg(rustcrypto_base)]
 use crate::token::cose::crypto_impl::rustcrypto::RustCryptoContext;
-use crate::token::cose::CryptoBackend;
-use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use coset::iana::EnumI64;
 use coset::{
-    iana, Algorithm, AsCborValue, CborSerializable, CoseError, CoseKey, CoseKeyBuilder,
-    CoseRecipientBuilder, Header, HeaderBuilder, Label, TaggedCborSerializable,
+    Algorithm, AsCborValue, CborSerializable, CoseError, CoseKey, CoseKeyBuilder,
+    CoseRecipientBuilder, Header, HeaderBuilder, Label, TaggedCborSerializable, iana,
 };
 #[cfg(rustcrypto_base)]
 use rand::rngs::ThreadRng;
 use rstest::fixture;
-use serde::{de, Deserialize, Deserializer};
+use serde::{Deserialize, Deserializer, de};
 use serde_json::Value;
 
 /// Deserialize a key from a test case JSON file.
@@ -49,20 +49,23 @@ where
             let Some(x) = key_obj
                 .get("x")
                 .and_then(Value::as_str)
-                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok()) else {
+                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok())
+            else {
                 return Err(de::Error::custom("COSE key does not have valid x"));
             };
 
             let Some(y) = key_obj
                 .get("y")
                 .and_then(Value::as_str)
-                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok()) else {
+                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok())
+            else {
                 return Err(de::Error::custom("COSE key does not have valid y"));
             };
             let Some(d) = key_obj
                 .get("d")
                 .and_then(Value::as_str)
-                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok()) else {
+                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok())
+            else {
                 return Err(de::Error::custom("COSE key does not have valid d"));
             };
 
@@ -78,7 +81,8 @@ where
             let Some(k) = key_obj
                 .get("k")
                 .and_then(Value::as_str)
-                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok()) else {
+                .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok())
+            else {
                 return Err(de::Error::custom("COSE key does not have valid k"));
             };
 
@@ -354,7 +358,9 @@ pub fn perform_cose_reference_output_test<T: CoseStructTestHelper<B>, B: CryptoB
         serde_json::from_reader(std::fs::File::open(test_path).expect("unable to open test case"))
             .expect("invalid test case");
     print_test_information(&test_case_description);
-    println!("Performing reference output test (deserializing and verifying the already serialized CBOR output provided by the test case description)...");
+    println!(
+        "Performing reference output test (deserializing and verifying the already serialized CBOR output provided by the test case description)..."
+    );
 
     let example_output = match <T as CoseStructTestHelper<B>>::from_test_case_output(
         test_case_description.output.cbor.as_slice(),
@@ -386,7 +392,9 @@ pub fn perform_cose_self_signed_test<T: CoseStructTestHelper<B>, B: CryptoBacken
         serde_json::from_reader(std::fs::File::open(test_path).expect("unable to open test case"))
             .expect("invalid test case");
     print_test_information(&test_case_description);
-    println!("Performing self-signed test (creating and signing the object ourselves, then verifying both the signature and equality to test case description)...");
+    println!(
+        "Performing self-signed test (creating and signing the object ourselves, then verifying both the signature and equality to test case description)..."
+    );
 
     let structure = T::from_test_case(&test_case_description, &mut backend);
 

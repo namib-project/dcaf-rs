@@ -14,7 +14,7 @@ use core::borrow::Borrow;
 use core::fmt::Display;
 use core::marker::PhantomData;
 use coset::iana::EnumI64;
-use coset::{iana, AsCborValue, CoseKey, KeyType, Label, RegisteredLabelWithPrivate};
+use coset::{AsCborValue, CoseKey, KeyType, Label, RegisteredLabelWithPrivate, iana};
 
 use crate::error::CoseCipherError;
 
@@ -189,7 +189,7 @@ impl<'a, OE: Display> TryFrom<&'a CoseKey> for CoseEc2Key<'a, OE> {
                 return Err(CoseCipherError::KeyTypeCurveMismatch(
                     KeyType::Assigned(iana::KeyType::EC2),
                     v.clone(),
-                ))
+                ));
             }
             // Anything else is private use/custom, and we assume that the caller knows what they
             // are doing.
@@ -228,7 +228,7 @@ impl<'a, OE: Display> TryFrom<&'a CoseKey> for CoseEc2Key<'a, OE> {
                 return Err(CoseCipherError::InvalidKeyParam(
                     iana::Ec2KeyParameter::Y.into(),
                     value.clone(),
-                ))
+                ));
             }
         };
 

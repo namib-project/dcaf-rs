@@ -11,7 +11,7 @@
 use aes::cipher::{BlockCipherDecrypt, BlockCipherEncrypt, KeyInit};
 use aes::{Aes128, Aes192, Aes256};
 use aes_kw::{AesKw, IV_LEN};
-use coset::{iana, Algorithm};
+use coset::{Algorithm, iana};
 use rand::CryptoRng;
 use typenum::consts::U16;
 

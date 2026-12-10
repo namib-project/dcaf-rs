@@ -15,7 +15,7 @@
 use core::convert::identity;
 use core::fmt::{Debug, Display};
 
-use coset::{iana, CoseKey};
+use coset::{CoseKey, iana};
 use rand::CryptoRng;
 
 use crate::common::cbor_map::ToCborMap;

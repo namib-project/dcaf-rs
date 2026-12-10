@@ -1,5 +1,5 @@
 use coset::cbor::Value;
-use coset::{iana, CoseKey, CoseKeyBuilder};
+use coset::{CoseKey, CoseKeyBuilder, iana};
 use ecdsa::VerifyingKey;
 use elliptic_curve::sec1::ToSec1Point;
 use p256::NistP256;
@@ -8,8 +8,8 @@ use rand::rngs::ThreadRng;
 use alloc::vec::Vec;
 
 use crate::error::CoseCipherError;
-use crate::token::cose::crypto_impl::rustcrypto::{CoseRustCryptoCipherError, RustCryptoContext};
 use crate::token::cose::CoseEc2Key;
+use crate::token::cose::crypto_impl::rustcrypto::{CoseRustCryptoCipherError, RustCryptoContext};
 
 type Context = RustCryptoContext<ThreadRng>;
 

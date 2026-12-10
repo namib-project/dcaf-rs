@@ -14,7 +14,7 @@ use crate::token::cose::{CoseParsedKey, CoseSymmetricKey, CryptoBackend, HeaderP
 use alloc::vec::Vec;
 use ciborium::Value;
 use core::fmt::Display;
-use coset::{iana, Algorithm, Header};
+use coset::{Algorithm, Header, iana};
 
 /// Generates a random content encryption key for the given `algorithm` using the given `backend`.
 pub(crate) fn generate_cek_for_alg<B: CryptoBackend>(
@@ -49,7 +49,9 @@ pub(crate) fn ensure_valid_symmetric_key<BE: Display>(
     };
 
     // Algorithm in key must match algorithm to use.
-    if let Some(key_alg) = &symm_key.as_ref().alg && key_alg != &Algorithm::Assigned(algorithm) {
+    if let Some(key_alg) = &symm_key.as_ref().alg
+        && key_alg != &Algorithm::Assigned(algorithm)
+    {
         return Err(CoseCipherError::KeyAlgorithmMismatch(
             key_alg.clone(),
             Algorithm::Assigned(algorithm),

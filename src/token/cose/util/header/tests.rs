@@ -14,15 +14,16 @@ use coset::{CoseKeyBuilder, HeaderBuilder, iana};
 
 use super::*;
 
-fn mac_create_candidate(key_op: iana::KeyOperation) -> Result<iana::Algorithm, CoseCipherError<String>> {
+fn mac_create_candidate(
+    key_op: iana::KeyOperation,
+) -> Result<iana::Algorithm, CoseCipherError<String>> {
     let key = CoseKeyBuilder::new_symmetric_key(vec![0; 32])
         .add_key_op(key_op)
         .build();
     let header = HeaderBuilder::new()
         .algorithm(iana::Algorithm::HMAC_256_256)
         .build();
-    let operation =
-        BTreeSet::from_iter([KeyOperation::Assigned(iana::KeyOperation::MacCreate)]);
+    let operation = BTreeSet::from_iter([KeyOperation::Assigned(iana::KeyOperation::MacCreate)]);
     determine_key_candidates(&Some(key), Some(&header), None, operation)
         .next()
         .unwrap()

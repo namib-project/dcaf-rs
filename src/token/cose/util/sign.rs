@@ -11,7 +11,7 @@
 use crate::error::CoseCipherError;
 use crate::token::cose::{CoseEc2Key, CoseParsedKey};
 use core::fmt::Display;
-use coset::{iana, Algorithm};
+use coset::{Algorithm, iana};
 
 /// Attempts to parse the given `parsed_key` as an ECDSA key.
 ///
@@ -36,7 +36,9 @@ pub(crate) fn ensure_valid_ecdsa_key<BE: Display>(
     };
 
     // If algorithm in key is set, it must match our algorithm
-    if let Some(key_alg) = &ec2_key.as_ref().alg && key_alg != &Algorithm::Assigned(algorithm) {
+    if let Some(key_alg) = &ec2_key.as_ref().alg
+        && key_alg != &Algorithm::Assigned(algorithm)
+    {
         return Err(CoseCipherError::KeyAlgorithmMismatch(
             key_alg.clone(),
             Algorithm::Assigned(algorithm),

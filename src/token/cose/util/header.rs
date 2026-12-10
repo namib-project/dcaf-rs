@@ -15,7 +15,7 @@ use core::fmt::Display;
 
 use alloc::borrow::Borrow;
 use coset::iana::EnumI64;
-use coset::{iana, Algorithm, CoseKey, Header, KeyOperation, Label};
+use coset::{Algorithm, CoseKey, Header, KeyOperation, Label, iana};
 
 use crate::error::CoseCipherError;
 use crate::token::cose::key::KeyProvider;
@@ -142,7 +142,9 @@ pub(crate) fn determine_key_candidates<'a, CKP: KeyProvider, CE: Display>(
         }
         let chosen_alg = determine_algorithm(Some(k_borrow), protected, unprotected)
             .map_err(|e| (k_borrow.clone(), e))?;
-        if let Some(key_alg) = k_borrow.alg.as_ref() && Algorithm::Assigned(chosen_alg) != *key_alg {
+        if let Some(key_alg) = k_borrow.alg.as_ref()
+            && Algorithm::Assigned(chosen_alg) != *key_alg
+        {
             return Err((
                 k_borrow.clone(),
                 CoseCipherError::KeyAlgorithmMismatch(

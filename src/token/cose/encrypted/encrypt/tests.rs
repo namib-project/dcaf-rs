@@ -12,22 +12,22 @@ use core::convert::Infallible;
 use std::path::PathBuf;
 
 use coset::{
-    iana, Algorithm, CoseEncrypt, CoseEncryptBuilder, CoseError, CoseKey, CoseKeyBuilder,
-    CoseRecipientBuilder, EncryptionContext, HeaderBuilder,
+    Algorithm, CoseEncrypt, CoseEncryptBuilder, CoseError, CoseKey, CoseKeyBuilder,
+    CoseRecipientBuilder, EncryptionContext, HeaderBuilder, iana,
 };
 use rstest::rstest;
 
-use crate::token::cose::encrypted::encrypt::{CoseEncryptBuilderExt, CoseEncryptExt};
 use crate::token::cose::encrypted::EncryptCryptoBackend;
+use crate::token::cose::encrypted::encrypt::{CoseEncryptBuilderExt, CoseEncryptExt};
 use crate::token::cose::header::HeaderBuilderExt;
 use crate::token::cose::key::CoseSymmetricKey;
 use crate::token::cose::recipient::{CoseRecipientBuilderExt, KeyDistributionCryptoBackend};
 use crate::token::cose::test_helper::{
-    apply_attribute_failures, apply_header_failures, calculate_base_iv,
-    perform_cose_reference_output_test, perform_cose_self_signed_test,
-    serialize_cose_with_failures, CoseStructTestHelper, TestCase,
+    CoseStructTestHelper, TestCase, apply_attribute_failures, apply_header_failures,
+    calculate_base_iv, perform_cose_reference_output_test, perform_cose_self_signed_test,
+    serialize_cose_with_failures,
 };
-use crate::token::cose::{util::determine_header_param, CryptoBackend};
+use crate::token::cose::{CryptoBackend, util::determine_header_param};
 
 #[cfg(feature = "openssl")]
 use crate::token::cose::test_helper::openssl_ctx;

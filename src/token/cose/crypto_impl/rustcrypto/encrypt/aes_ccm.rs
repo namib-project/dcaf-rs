@@ -10,9 +10,9 @@
  */
 use aes::{Aes128, Aes256};
 use ccm::Ccm;
-use coset::{iana, Algorithm};
+use coset::{Algorithm, iana};
 use rand::CryptoRng;
-use typenum::consts::{U13, U16, U7, U8};
+use typenum::consts::{U7, U8, U13, U16};
 
 use crate::error::CoseCipherError;
 use crate::token::cose::{CoseSymmetricKey, CryptoBackend};

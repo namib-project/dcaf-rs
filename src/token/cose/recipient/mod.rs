@@ -16,8 +16,8 @@ use core::borrow::Borrow;
 use core::cell::RefCell;
 use core::fmt::Display;
 use coset::{
-    iana, Algorithm, CoseKey, CoseKeyBuilder, CoseRecipient, CoseRecipientBuilder,
-    EncryptionContext, Header, KeyOperation,
+    Algorithm, CoseKey, CoseKeyBuilder, CoseRecipient, CoseRecipientBuilder, EncryptionContext,
+    Header, KeyOperation, iana,
 };
 
 use crate::error::CoseCipherError;
@@ -318,8 +318,12 @@ impl<B: KeyDistributionCryptoBackend, CKP: KeyProvider, AAD: AadProvider> Iterat
 pub(crate) fn struct_to_recipient_context(ctx: EncryptionContext) -> EncryptionContext {
     match ctx {
         EncryptionContext::CoseEncrypt => EncryptionContext::EncRecipient,
-        EncryptionContext::CoseEncrypt0 => panic!("attempted to obtain recipient context for a CoseEncrypt0 object (which can't contain CoseRecipients)"),
-        EncryptionContext::EncRecipient | EncryptionContext::MacRecipient | EncryptionContext::RecRecipient => EncryptionContext::RecRecipient,
+        EncryptionContext::CoseEncrypt0 => panic!(
+            "attempted to obtain recipient context for a CoseEncrypt0 object (which can't contain CoseRecipients)"
+        ),
+        EncryptionContext::EncRecipient
+        | EncryptionContext::MacRecipient
+        | EncryptionContext::RecRecipient => EncryptionContext::RecRecipient,
     }
 }
 
@@ -824,7 +828,9 @@ impl CoseRecipientExt for CoseRecipient {
                 Some(context),
                 Some(&self.protected.header),
                 Some(&self.unprotected),
-            ).as_ref().is_some_and(|v| !v.is_empty())
+            )
+            .as_ref()
+            .is_some_and(|v| !v.is_empty())
         {
             return Err(CoseCipherError::AadUnsupported);
         }

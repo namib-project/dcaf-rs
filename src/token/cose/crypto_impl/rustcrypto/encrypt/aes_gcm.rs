@@ -10,7 +10,7 @@
  */
 use aes::Aes192;
 use aes_gcm::{Aes128Gcm, Aes256Gcm, AesGcm};
-use coset::{iana, Algorithm};
+use coset::{Algorithm, iana};
 use rand::CryptoRng;
 use typenum::consts::U12;
 

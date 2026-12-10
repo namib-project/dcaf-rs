@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 use cbc_mac::{CbcMac, KeyInit, Mac, SmallBlockSizeUser};
-use coset::{iana, Algorithm};
+use coset::{Algorithm, iana};
 use rand::CryptoRng;
 
 use crate::error::CoseCipherError;

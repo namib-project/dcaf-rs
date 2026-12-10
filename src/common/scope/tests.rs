@@ -65,10 +65,12 @@ mod text {
         ];
 
         for input in empty_arrays {
-            assert!(!TextEncodedScope::try_from(input)
-                .expect_err("must be error")
-                .to_string()
-                .is_empty());
+            assert!(
+                !TextEncodedScope::try_from(input)
+                    .expect_err("must be error")
+                    .to_string()
+                    .is_empty()
+            );
         }
     }
 
@@ -85,10 +87,12 @@ mod text {
             "   spaces   wherever  you    look   ",
         ];
         for input in invalid_inputs {
-            assert!(!TextEncodedScope::try_from(input)
-                .expect_err("must be error")
-                .to_string()
-                .is_empty());
+            assert!(
+                !TextEncodedScope::try_from(input)
+                    .expect_err("must be error")
+                    .to_string()
+                    .is_empty()
+            );
         }
     }
 
@@ -105,10 +109,12 @@ mod text {
             "within\\word",
         ];
         for input in invalid_inputs {
-            assert!(!TextEncodedScope::try_from(input)
-                .expect_err("must be error")
-                .to_string()
-                .is_empty());
+            assert!(
+                !TextEncodedScope::try_from(input)
+                    .expect_err("must be error")
+                    .to_string()
+                    .is_empty()
+            );
         }
 
         let invalid_arrays = vec![
@@ -133,10 +139,12 @@ mod text {
             vec!["normal", "in\\word"],
         ];
         for input in invalid_arrays {
-            assert!(!TextEncodedScope::try_from(input)
-                .expect_err("must be error")
-                .to_string()
-                .is_empty());
+            assert!(
+                !TextEncodedScope::try_from(input)
+                    .expect_err("must be error")
+                    .to_string()
+                    .is_empty()
+            );
         }
     }
 
@@ -173,7 +181,7 @@ mod aif {
 
     use ciborium::de::from_reader;
     use ciborium::ser::into_writer;
-    use enumflags2::{make_bitflags, BitFlags};
+    use enumflags2::{BitFlags, make_bitflags};
 
     #[cfg(not(feature = "std"))]
     use {
@@ -452,12 +460,14 @@ mod libdcaf {
     fn test_scope_element_empty() {
         // Emptiness isn't allowed here.
         let serialized = vec![0x80]; // empty CBOR array
-                                     // That means that this *must not* resolve to a libdcaf scope
-        assert!(from_reader::<Scope, &[u8]>(serialized.as_slice())
-            .ok()
-            .map(LibdcafEncodedScope::try_from)
-            .and_then(Result::ok)
-            .is_none());
+        // That means that this *must not* resolve to a libdcaf scope
+        assert!(
+            from_reader::<Scope, &[u8]>(serialized.as_slice())
+                .ok()
+                .map(LibdcafEncodedScope::try_from)
+                .and_then(Result::ok)
+                .is_none()
+        );
     }
 
     #[test]
@@ -479,9 +489,9 @@ mod binary {
 
     use ciborium::value::{Integer, Value};
 
+    use crate::Scope;
     use crate::common::scope::BinaryEncodedScope;
     use crate::error::{InvalidBinaryEncodedScopeError, ScopeFromValueError};
-    use crate::Scope;
 
     #[test]
     fn test_scope_elements_normal() -> Result<(), InvalidBinaryEncodedScopeError> {
@@ -493,9 +503,11 @@ mod binary {
         assert!(simple1.elements(Some(1))?.eq(&vec![vec![0], vec![2]]));
 
         let simple2 = BinaryEncodedScope::try_from(vec![0xDC, 0x20, 0xAF].as_slice())?;
-        assert!(simple2
-            .elements(Some(0x20))?
-            .eq(&vec![vec![0xDC], vec![0xAF]]));
+        assert!(
+            simple2
+                .elements(Some(0x20))?
+                .eq(&vec![vec![0xDC], vec![0xAF]])
+        );
         assert!(simple2.elements(Some(0))?.eq(&vec![vec![0xDC, 0x20, 0xAF]]));
 
         let simple3 = BinaryEncodedScope::try_from(
@@ -506,12 +518,16 @@ mod binary {
             vec![0xDC, 0xAF],
             vec![1],
         ]));
-        assert!(simple3
-            .elements(Some(0xEF))?
-            .eq(&vec![vec![0xDE, 0xAD, 0xBE], vec![0, 0xDC, 0xAF, 0, 1]]));
-        assert!(simple3
-            .elements(Some(2))?
-            .eq(&vec![vec![0xDE, 0xAD, 0xBE, 0xEF, 0, 0xDC, 0xAF, 0, 1]]));
+        assert!(
+            simple3
+                .elements(Some(0xEF))?
+                .eq(&vec![vec![0xDE, 0xAD, 0xBE], vec![0, 0xDC, 0xAF, 0, 1]])
+        );
+        assert!(
+            simple3
+                .elements(Some(2))?
+                .eq(&vec![vec![0xDE, 0xAD, 0xBE, 0xEF, 0, 0xDC, 0xAF, 0, 1]])
+        );
         Ok(())
     }
 
@@ -521,16 +537,20 @@ mod binary {
         // Assuming 0 is separator
         let empty_vecs = vec![vec![0], vec![0, 0], vec![0, 0, 0]];
         for vec in empty_vecs {
-            assert!(!BinaryEncodedScope::try_from(vec.as_slice())?
-                .elements(Some(0))
-                .expect_err("must be error")
-                .to_string()
-                .is_empty());
+            assert!(
+                !BinaryEncodedScope::try_from(vec.as_slice())?
+                    .elements(Some(0))
+                    .expect_err("must be error")
+                    .to_string()
+                    .is_empty()
+            );
             // If the separator is something else, the result should just contain the vec
             // as a single element.
-            assert!(BinaryEncodedScope::try_from(vec.as_slice())?
-                .elements(Some(1))?
-                .eq(&vec![vec]));
+            assert!(
+                BinaryEncodedScope::try_from(vec.as_slice())?
+                    .elements(Some(1))?
+                    .eq(&vec![vec])
+            );
         }
         Ok(())
     }
@@ -554,16 +574,20 @@ mod binary {
             vec![0, 0, 0xDC, 0, 0, 0xAF, 0, 0],
         ];
         for vec in invalid {
-            assert!(!BinaryEncodedScope::try_from(vec.as_slice())?
-                .elements(Some(0))
-                .expect_err("must be error")
-                .to_string()
-                .is_empty());
+            assert!(
+                !BinaryEncodedScope::try_from(vec.as_slice())?
+                    .elements(Some(0))
+                    .expect_err("must be error")
+                    .to_string()
+                    .is_empty()
+            );
             // If the separator is something else, the result should just contain the vec
             // as a single element.
-            assert!(BinaryEncodedScope::try_from(vec.as_slice())?
-                .elements(Some(1))?
-                .eq(&vec![vec]));
+            assert!(
+                BinaryEncodedScope::try_from(vec.as_slice())?
+                    .elements(Some(1))?
+                    .eq(&vec![vec])
+            );
         }
         Ok(())
     }
@@ -598,10 +622,12 @@ mod binary {
             Value::Map(vec![]),
         ];
         for value in invalid_values {
-            assert!(!Scope::try_from(value)
-                .expect_err("must be error")
-                .to_string()
-                .is_empty());
+            assert!(
+                !Scope::try_from(value)
+                    .expect_err("must be error")
+                    .to_string()
+                    .is_empty()
+            );
         }
         Ok(())
     }

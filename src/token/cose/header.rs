@@ -1,7 +1,7 @@
 use crate::error::CoseCipherError;
 use crate::token::cose::util::symmetric_algorithm_iv_len;
 use crate::token::cose::{CryptoBackend, EncryptCryptoBackend};
-use coset::{iana, HeaderBuilder};
+use coset::{HeaderBuilder, iana};
 
 /// Extensions to the [`HeaderBuilder`] type that enable usage of cryptographic backends.
 pub trait HeaderBuilderExt: Sized {
