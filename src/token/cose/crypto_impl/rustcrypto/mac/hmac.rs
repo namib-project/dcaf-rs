@@ -8,10 +8,10 @@
  *
  * SPDX-License-Identifier: MIT OR Apache-2.0
  */
-use coset::{iana, Algorithm};
+use coset::{Algorithm, iana};
 use digest::{FixedOutput, Mac, MacMarker, Update};
 use hmac::Hmac;
-use rand::{CryptoRng, RngCore};
+use rand::CryptoRng;
 use sha2::{Sha256, Sha384, Sha512};
 
 use crate::error::CoseCipherError;
@@ -19,7 +19,7 @@ use crate::token::cose::crypto_impl::rustcrypto::RustCryptoContext;
 use crate::token::cose::{CoseSymmetricKey, CryptoBackend};
 use alloc::vec::Vec;
 
-impl<RNG: RngCore + CryptoRng> RustCryptoContext<RNG> {
+impl<RNG: CryptoRng> RustCryptoContext<RNG> {
     /// Compute the HMAC of `payload` using the given `key` with the HMAC function
     /// `MAC`.
     fn compute_hmac_using_mac<

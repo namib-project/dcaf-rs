@@ -18,8 +18,8 @@
 
 use coset::AsCborValue;
 
-use crate::common::cbor_values::{ByteString, ProofOfPossessionKey};
 use crate::Scope;
+use crate::common::cbor_values::{ByteString, ProofOfPossessionKey};
 
 use {alloc::boxed::Box, alloc::string::String, alloc::vec::Vec};
 
@@ -530,9 +530,6 @@ pub enum ErrorCode {
 /// # }
 /// # Ok::<(), Box<dyn Error>>(())
 /// ```
-///
-/// [^cbor]: Note that abbreviations aren't used here, so keep in mind that the labels are really
-/// integers instead of strings.
 #[derive(Debug, PartialEq, Eq, Hash, Clone, Builder)]
 #[builder(
     no_std,
@@ -623,7 +620,7 @@ mod conversion {
     use erased_serde::Serialize as ErasedSerialize;
 
     use crate::common::cbor_map::{
-        cbor_map_vec, decode_int_map, decode_number, decode_scope, ToCborMap,
+        ToCborMap, cbor_map_vec, decode_int_map, decode_number, decode_scope,
     };
     use crate::common::cbor_values::{CborMapValue, ProofOfPossessionKey};
     use crate::constants::cbor_abbreviations::{

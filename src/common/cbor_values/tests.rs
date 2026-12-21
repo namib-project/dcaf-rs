@@ -16,14 +16,14 @@ mod pop {
     use ciborium::value::Value;
     use coset::iana::Algorithm;
     use coset::{
-        iana, CoseEncrypt0, CoseEncrypt0Builder, CoseKey, CoseKeyBuilder, HeaderBuilder,
-        ProtectedHeader,
+        CoseEncrypt0, CoseEncrypt0Builder, CoseKey, CoseKeyBuilder, HeaderBuilder, ProtectedHeader,
+        iana,
     };
 
+    use crate::ProofOfPossessionKey::{EncryptedCoseKey, PlainCoseKey};
     use crate::common::cbor_values::KeyId;
     use crate::common::test_helper::expect_ser_de;
     use crate::error::WrongSourceTypeError;
-    use crate::ProofOfPossessionKey::{EncryptedCoseKey, PlainCoseKey};
     use crate::{ByteString, ProofOfPossessionKey, ToCborMap};
 
     #[test]
@@ -77,7 +77,11 @@ mod pop {
                 general_type: PhantomData,
             }
         );
-        expect_ser_de(pop, None, "A101A501020242DCAF2001215820D7CC072DE2205BDC1537A543D53C60A6ACB62ECCD890C7FA27C9E354089BBE13225820F95E1D4B851A2CC80FFF87D8E23F22AFB725D535E515D020731E79A3B4E47120")?;
+        expect_ser_de(
+            pop,
+            None,
+            "A101A501020242DCAF2001215820D7CC072DE2205BDC1537A543D53C60A6ACB62ECCD890C7FA27C9E354089BBE13225820F95E1D4B851A2CC80FFF87D8E23F22AFB725D535E515D020731E79A3B4E47120",
+        )?;
         Ok(())
     }
 
@@ -119,7 +123,11 @@ mod pop {
                 general_type: PhantomData,
             }
         );
-        expect_ser_de(pop, Some(transform_header), "A1028343A1010AA20442DCAF054D636898994FF0EC7BFCF6D3F95B58300573318A3573EB983E55A7C2F06CADD0796C9E584F1D0E3EA8C5B052592A8B2694BE9654F0431F38D5BBC8049FA7F13F")?;
+        expect_ser_de(
+            pop,
+            Some(transform_header),
+            "A1028343A1010AA20442DCAF054D636898994FF0EC7BFCF6D3F95B58300573318A3573EB983E55A7C2F06CADD0796C9E584F1D0E3EA8C5B052592A8B2694BE9654F0431F38D5BBC8049FA7F13F",
+        )?;
 
         let encrypted_protected = CoseEncrypt0Builder::new().ciphertext(hex::decode("0573318A3573EB983E55A7C2F06CADD0796C9E584F1D0E3EA8C5B052592A8B2694BE9654F0431F38D5BBC8049FA7F13F")
             .expect("invalid hex"))
@@ -134,40 +142,40 @@ mod pop {
     #[test]
     fn test_try_from_invalid_cbor_map() {
         // This example is alright
-        assert!(ProofOfPossessionKey::try_from_cbor_map(vec![(
-            3_i128,
-            Value::Bytes(vec![0xDC, 0xAF])
-        )])
-        .is_ok());
+        assert!(
+            ProofOfPossessionKey::try_from_cbor_map(vec![(3_i128, Value::Bytes(vec![0xDC, 0xAF]))])
+                .is_ok()
+        );
         // Invalid CBOR
         assert!(ProofOfPossessionKey::try_from_cbor_map(vec![]).is_err());
-        assert!(ProofOfPossessionKey::try_from_cbor_map(vec![
-            (3_i128, Value::Bytes(vec![0xDC, 0xAF])),
-            (3_i128, Value::Bytes(vec![0xDC, 0xAF]))
-        ])
-        .is_err());
+        assert!(
+            ProofOfPossessionKey::try_from_cbor_map(vec![
+                (3_i128, Value::Bytes(vec![0xDC, 0xAF])),
+                (3_i128, Value::Bytes(vec![0xDC, 0xAF]))
+            ])
+            .is_err()
+        );
         // Invalid CBOR type for the respective key type
-        assert!(ProofOfPossessionKey::try_from_cbor_map(vec![(
-            1_i128,
-            Value::Bytes(vec![0xDC, 0xAF])
-        )])
-        .is_err());
-        assert!(ProofOfPossessionKey::try_from_cbor_map(vec![(
-            2_i128,
-            Value::Bytes(vec![0xDC, 0xAF])
-        )])
-        .is_err());
-        assert!(ProofOfPossessionKey::try_from_cbor_map(vec![(
-            3_i128,
-            Value::Text("Hello".to_string())
-        )])
-        .is_err());
+        assert!(
+            ProofOfPossessionKey::try_from_cbor_map(vec![(1_i128, Value::Bytes(vec![0xDC, 0xAF]))])
+                .is_err()
+        );
+        assert!(
+            ProofOfPossessionKey::try_from_cbor_map(vec![(2_i128, Value::Bytes(vec![0xDC, 0xAF]))])
+                .is_err()
+        );
+        assert!(
+            ProofOfPossessionKey::try_from_cbor_map(vec![(
+                3_i128,
+                Value::Text("Hello".to_string())
+            )])
+            .is_err()
+        );
         // And an invalid key type
-        assert!(ProofOfPossessionKey::try_from_cbor_map(vec![(
-            4_i128,
-            Value::Bytes(vec![0xDC, 0xAF])
-        )])
-        .is_err());
+        assert!(
+            ProofOfPossessionKey::try_from_cbor_map(vec![(4_i128, Value::Bytes(vec![0xDC, 0xAF]))])
+                .is_err()
+        );
     }
 }
 

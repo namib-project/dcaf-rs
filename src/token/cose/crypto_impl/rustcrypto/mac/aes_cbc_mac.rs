@@ -8,39 +8,34 @@
  *
  * SPDX-License-Identifier: MIT OR Apache-2.0
  */
-use coset::{iana, Algorithm};
-use crypto_common::BlockSizeUser;
-use digest::Mac;
-use rand::{CryptoRng, RngCore};
-use typenum::{IsLess, U256};
+use cbc_mac::{CbcMac, KeyInit, Mac, SmallBlockSizeUser};
+use coset::{Algorithm, iana};
+use rand::CryptoRng;
 
 use crate::error::CoseCipherError;
 use crate::token::cose::crypto_impl::rustcrypto::RustCryptoContext;
 use crate::token::cose::{CoseSymmetricKey, CryptoBackend};
-use aes::cipher::{BlockCipher, BlockEncryptMut};
+use aes::cipher::BlockCipherEncrypt;
 use aes::{Aes128, Aes256};
 use alloc::vec::Vec;
-use cbc_mac::CbcMac;
-use crypto_common::KeyInit;
 
-impl<RNG: RngCore + CryptoRng> RustCryptoContext<RNG> {
+impl<RNG: CryptoRng> RustCryptoContext<RNG> {
     /// Compute the CBC-MAC of `payload` using the given `key` with the block cipher
     /// `C`.
     fn compute_cbc_mac_using_block_cipher<
-        C: BlockCipher + BlockEncryptMut + Clone,
+        C: BlockCipherEncrypt + SmallBlockSizeUser,
         const TAG_LEN: usize,
     >(
         key: &CoseSymmetricKey<'_, <Self as CryptoBackend>::Error>,
         payload: &[u8],
     ) -> Vec<u8>
     where
-        CbcMac<C>: KeyInit + Mac,
-        <C as BlockSizeUser>::BlockSize: typenum::IsLess<U256>,
-        <<C as BlockSizeUser>::BlockSize as IsLess<U256>>::Output: typenum::NonZero,
+        CbcMac<C>: KeyInit,
     {
         // Key length must have been validated by caller as per the API contract of
         // `MacCryptoBackend`.
-        let mut cbc_mac = <CbcMac<C> as Mac>::new_from_slice(&key.k).expect("key length invalid");
+        let mut cbc_mac =
+            <CbcMac<C> as KeyInit>::new_from_slice(key.k).expect("key length invalid");
         cbc_mac.update(payload);
         let mut result = cbc_mac.finalize().into_bytes().to_vec();
         result.truncate(TAG_LEN);
@@ -49,7 +44,7 @@ impl<RNG: RngCore + CryptoRng> RustCryptoContext<RNG> {
 
     /// Verify the CBC-MAC of `payload` using the given `key` with the HMAC function `MAC`.
     fn verify_cbc_mac_using_block_cipher<
-        C: BlockCipher + BlockEncryptMut + Clone,
+        C: BlockCipherEncrypt + SmallBlockSizeUser,
         const TAG_LEN: usize,
     >(
         key: &CoseSymmetricKey<'_, <Self as CryptoBackend>::Error>,
@@ -57,11 +52,9 @@ impl<RNG: RngCore + CryptoRng> RustCryptoContext<RNG> {
         tag: &[u8],
     ) -> Result<(), CoseCipherError<<Self as CryptoBackend>::Error>>
     where
-        CbcMac<C>: KeyInit + Mac,
-        <C as BlockSizeUser>::BlockSize: typenum::IsLess<U256>,
-        <<C as BlockSizeUser>::BlockSize as IsLess<U256>>::Output: typenum::NonZero,
+        CbcMac<C>: KeyInit,
     {
-        let mut cbc_mac = <CbcMac<C> as Mac>::new_from_slice(&key.k).unwrap();
+        let mut cbc_mac = <CbcMac<C> as KeyInit>::new_from_slice(key.k).unwrap();
         cbc_mac.update(payload);
 
         // Validate length of tag as verify_truncated_left() does not know the expected length.

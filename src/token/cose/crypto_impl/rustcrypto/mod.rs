@@ -8,7 +8,7 @@
  *
  * SPDX-License-Identifier: MIT OR Apache-2.0
  */
-use rand::{CryptoRng, RngCore};
+use rand::CryptoRng;
 use strum_macros::Display;
 
 use crate::error::CoseCipherError;
@@ -198,11 +198,11 @@ impl From<ecdsa::Error> for CoseCipherError<CoseRustCryptoCipherError> {
 /// [^2]: P-521 must implement DigestPrimitive in order to be usable in ECDSA.
 ///       This implementation was only recently added and is not released yet (p521 version 0.14.0
 ///       is only a pre-release right now).
-pub struct RustCryptoContext<RNG: RngCore + CryptoRng> {
+pub struct RustCryptoContext<RNG: CryptoRng> {
     rng: RNG,
 }
 
-impl<RNG: RngCore + CryptoRng> RustCryptoContext<RNG> {
+impl<RNG: CryptoRng> RustCryptoContext<RNG> {
     /// Creates a new RustCrypto context for cryptographic COSE operations using the given random
     /// number generator `rng`.
     pub fn new(rng: RNG) -> RustCryptoContext<RNG> {
@@ -210,7 +210,7 @@ impl<RNG: RngCore + CryptoRng> RustCryptoContext<RNG> {
     }
 }
 
-impl<RNG: RngCore + CryptoRng> CryptoBackend for RustCryptoContext<RNG> {
+impl<RNG: CryptoRng> CryptoBackend for RustCryptoContext<RNG> {
     type Error = CoseRustCryptoCipherError;
 
     fn generate_rand(&mut self, buf: &mut [u8]) -> Result<(), Self::Error> {

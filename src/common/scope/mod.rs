@@ -101,7 +101,7 @@ use {alloc::string::String, alloc::string::ToString, alloc::vec, alloc::vec::Vec
 
 use core::fmt::{Display, Formatter};
 
-use enumflags2::{bitflags, BitFlags};
+use enumflags2::{BitFlags, bitflags};
 use serde::{Deserialize, Serialize};
 use strum_macros::IntoStaticStr;
 
@@ -664,11 +664,11 @@ mod conversion {
             );
             if let Some(separator) = separator {
                 let split = self.0.split(move |x| x == &separator);
-                if self.0.first().filter(|x| **x != separator).is_none() {
+                if self.0.first().is_none_or(|x| *x == separator) {
                     Err(InvalidBinaryEncodedScopeError::StartsWithSeparator(
                         separator,
                     ))
-                } else if self.0.last().filter(|x| **x != separator).is_none() {
+                } else if self.0.last().is_none_or(|x| *x == separator) {
                     Err(InvalidBinaryEncodedScopeError::EndsWithSeparator(separator))
                 } else if self.0.windows(2).any(|x| x[0] == x[1] && x[1] == separator) {
                     Err(InvalidBinaryEncodedScopeError::ConsecutiveSeparators(
@@ -1101,7 +1101,7 @@ mod conversion {
                 )?)),
                 Value::Text(t) => Ok(Scope::TextEncoded(TextEncodedScope::try_from(t.as_str())?)),
                 Value::Array(a) => {
-                    if a.first().filter(|x| x.is_text()).is_some() {
+                    if a.first().is_some_and(Value::is_text) {
                         // Special handling for libdcaf
                         Ok(Scope::LibdcafEncoded(LibdcafEncodedScope(
                             AifEncodedScopeElement::try_from(Value::Array(a))?,

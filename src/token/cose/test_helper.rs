@@ -13,22 +13,22 @@ use core::fmt::Debug;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
+use crate::token::cose::CryptoBackend;
 #[cfg(feature = "openssl")]
 use crate::token::cose::crypto_impl::openssl::OpensslContext;
 #[cfg(rustcrypto_base)]
 use crate::token::cose::crypto_impl::rustcrypto::RustCryptoContext;
-use crate::token::cose::CryptoBackend;
-use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use coset::iana::EnumI64;
 use coset::{
-    iana, Algorithm, AsCborValue, CborSerializable, CoseError, CoseKey, CoseKeyBuilder,
-    CoseRecipientBuilder, Header, HeaderBuilder, Label, TaggedCborSerializable,
+    Algorithm, AsCborValue, CborSerializable, CoseError, CoseKey, CoseKeyBuilder,
+    CoseRecipientBuilder, Header, HeaderBuilder, Label, TaggedCborSerializable, iana,
 };
 #[cfg(rustcrypto_base)]
 use rand::rngs::ThreadRng;
 use rstest::fixture;
-use serde::{de, Deserialize, Deserializer};
+use serde::{Deserialize, Deserializer, de};
 use serde_json::Value;
 
 /// Deserialize a key from a test case JSON file.
@@ -46,32 +46,26 @@ where
                 _ => return Err(de::Error::custom("COSE key does not have valid curve")),
             };
 
-            let x = if let Some(v) = key_obj
+            let Some(x) = key_obj
                 .get("x")
                 .and_then(Value::as_str)
                 .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok())
-            {
-                v
-            } else {
+            else {
                 return Err(de::Error::custom("COSE key does not have valid x"));
             };
 
-            let y = if let Some(v) = key_obj
+            let Some(y) = key_obj
                 .get("y")
                 .and_then(Value::as_str)
                 .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok())
-            {
-                v
-            } else {
+            else {
                 return Err(de::Error::custom("COSE key does not have valid y"));
             };
-            let d = if let Some(v) = key_obj
+            let Some(d) = key_obj
                 .get("d")
                 .and_then(Value::as_str)
                 .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok())
-            {
-                v
-            } else {
+            else {
                 return Err(de::Error::custom("COSE key does not have valid d"));
             };
 
@@ -84,13 +78,11 @@ where
             Ok(builder.build())
         }
         Some("oct") => {
-            let k = if let Some(v) = key_obj
+            let Some(k) = key_obj
                 .get("k")
                 .and_then(Value::as_str)
                 .and_then(|v| URL_SAFE_NO_PAD.decode(v).ok())
-            {
-                v
-            } else {
+            else {
                 return Err(de::Error::custom("COSE key does not have valid k"));
             };
 
@@ -148,12 +140,9 @@ fn deserialize_header<'de, D>(deserializer: D) -> Result<Option<Header>, D::Erro
 where
     D: Deserializer<'de>,
 {
-    let hdr_obj =
-        if let Some(hdr) = Option::<serde_json::Map<String, Value>>::deserialize(deserializer)? {
-            hdr
-        } else {
-            return Ok(None);
-        };
+    let Some(hdr_obj) = Option::<serde_json::Map<String, Value>>::deserialize(deserializer)? else {
+        return Ok(None);
+    };
 
     let mut builder = HeaderBuilder::new();
 
@@ -199,9 +188,7 @@ fn deserialize_algorithm<'de, D>(deserializer: D) -> Result<Option<Algorithm>, D
 where
     D: Deserializer<'de>,
 {
-    let alg = if let Some(alg) = Option::<Value>::deserialize(deserializer)? {
-        alg
-    } else {
+    let Some(alg) = Option::<Value>::deserialize(deserializer)? else {
         return Ok(None);
     };
     Ok(string_to_algorithm::<D>(alg.as_str())?.map(Algorithm::Assigned))
@@ -371,7 +358,9 @@ pub fn perform_cose_reference_output_test<T: CoseStructTestHelper<B>, B: CryptoB
         serde_json::from_reader(std::fs::File::open(test_path).expect("unable to open test case"))
             .expect("invalid test case");
     print_test_information(&test_case_description);
-    println!("Performing reference output test (deserializing and verifying the already serialized CBOR output provided by the test case description)...");
+    println!(
+        "Performing reference output test (deserializing and verifying the already serialized CBOR output provided by the test case description)..."
+    );
 
     let example_output = match <T as CoseStructTestHelper<B>>::from_test_case_output(
         test_case_description.output.cbor.as_slice(),
@@ -403,7 +392,9 @@ pub fn perform_cose_self_signed_test<T: CoseStructTestHelper<B>, B: CryptoBacken
         serde_json::from_reader(std::fs::File::open(test_path).expect("unable to open test case"))
             .expect("invalid test case");
     print_test_information(&test_case_description);
-    println!("Performing self-signed test (creating and signing the object ourselves, then verifying both the signature and equality to test case description)...");
+    println!(
+        "Performing self-signed test (creating and signing the object ourselves, then verifying both the signature and equality to test case description)..."
+    );
 
     let structure = T::from_test_case(&test_case_description, &mut backend);
 
@@ -583,7 +574,7 @@ pub(crate) fn apply_attribute_failures(
                 }
             }
             Some(Value::String(v)) => {
-                let cbor_value = ciborium::Value::Text(v.to_string());
+                let cbor_value = ciborium::Value::Text(v.clone());
                 match Algorithm::from_cbor_value(cbor_value) {
                     Ok(value) => {
                         header.alg = Some(value);

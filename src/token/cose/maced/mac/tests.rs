@@ -19,16 +19,16 @@ use coset::{
 use rstest::rstest;
 
 use crate::token::cose::key::CoseSymmetricKey;
-use crate::token::cose::maced::mac::{CoseMacBuilderExt, CoseMacExt};
 use crate::token::cose::maced::MacCryptoBackend;
+use crate::token::cose::maced::mac::{CoseMacBuilderExt, CoseMacExt};
 use crate::token::cose::recipient::CoseRecipientBuilderExt;
 use crate::token::cose::recipient::KeyDistributionCryptoBackend;
 use crate::token::cose::test_helper::{
-    apply_attribute_failures, apply_header_failures, serialize_cose_with_failures,
-    CoseStructTestHelper, TestCase,
+    CoseStructTestHelper, TestCase, apply_attribute_failures, apply_header_failures,
+    serialize_cose_with_failures,
 };
 use crate::token::cose::util::determine_algorithm;
-use crate::token::cose::{test_helper, CryptoBackend};
+use crate::token::cose::{CryptoBackend, test_helper};
 
 #[cfg(feature = "openssl")]
 use crate::token::cose::test_helper::openssl_ctx;

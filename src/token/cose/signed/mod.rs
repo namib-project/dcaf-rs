@@ -11,15 +11,15 @@
 use alloc::collections::BTreeSet;
 use alloc::vec::Vec;
 
-use coset::{iana, Algorithm, Header, KeyOperation};
+use coset::{Algorithm, Header, KeyOperation, iana};
 
 pub use sign::{CoseSignBuilderExt, CoseSignExt};
 pub use sign1::{CoseSign1BuilderExt, CoseSign1Ext};
 
 use crate::error::CoseCipherError;
+use crate::token::cose::CryptoBackend;
 use crate::token::cose::key::{CoseEc2Key, CoseParsedKey, KeyProvider};
 use crate::token::cose::util::{ensure_valid_ecdsa_key, try_cose_crypto_operation};
-use crate::token::cose::CryptoBackend;
 
 mod sign;
 mod sign1;

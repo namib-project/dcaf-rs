@@ -47,6 +47,9 @@ COSE structures match the specification.
   `SignCryptoBackend`/`MacCryptoBackend` and fully reworked. These traits now only need to implement the basic
   cryptographic operations, almost everything else (validation of header parameters, identifying suitable keys, ...) is
   now handled by the `coset` extensions.
+- Dependencies have been updated to their most recent version. This includes the current generation of the RustCrypto
+  crates, so the `RustCryptoContext` now needs a `CryptoRng` from `rand` 0.10.
+- The minimum supported Rust version is now 1.89.
 
 ### Removed
 

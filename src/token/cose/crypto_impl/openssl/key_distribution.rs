@@ -15,7 +15,7 @@ use crate::token::cose::{CoseSymmetricKey, HeaderParam, KeyDistributionCryptoBac
 use alloc::vec::Vec;
 use ciborium::Value;
 use coset::iana;
-use openssl::aes::{unwrap_key, wrap_key, AesKey};
+use openssl::aes::{AesKey, unwrap_key, wrap_key};
 
 impl KeyDistributionCryptoBackend for OpensslContext {
     fn aes_key_wrap(

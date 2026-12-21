@@ -9,12 +9,12 @@
  * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 use crate::error::CoseCipherError;
-use crate::token::cose::util::{check_for_duplicate_headers, determine_key_candidates};
 use crate::token::cose::KeyProvider;
+use crate::token::cose::util::{check_for_duplicate_headers, determine_key_candidates};
 use alloc::collections::BTreeSet;
 use alloc::vec::Vec;
 use core::fmt::Display;
-use coset::{iana, CoseKey, Header, KeyOperation};
+use coset::{CoseKey, Header, KeyOperation, iana};
 
 /// Attempts to perform the COSE operation `op` for a COSE structure with the given `protected` and
 /// `unprotected` headers after verifying that there are no duplicate headers, using the

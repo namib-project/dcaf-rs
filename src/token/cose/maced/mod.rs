@@ -13,15 +13,15 @@ use alloc::rc::Rc;
 use alloc::vec::Vec;
 use core::cell::RefCell;
 
-use coset::{iana, Algorithm, Header, KeyOperation};
+use coset::{Algorithm, Header, KeyOperation, iana};
 
 pub use mac::{CoseMacBuilderExt, CoseMacExt};
 pub use mac0::{CoseMac0BuilderExt, CoseMac0Ext};
 
 use crate::error::CoseCipherError;
+use crate::token::cose::CryptoBackend;
 use crate::token::cose::key::{CoseParsedKey, CoseSymmetricKey, KeyProvider};
 use crate::token::cose::util::{ensure_valid_symmetric_key, try_cose_crypto_operation};
-use crate::token::cose::CryptoBackend;
 
 mod mac;
 mod mac0;

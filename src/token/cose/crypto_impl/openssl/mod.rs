@@ -15,7 +15,7 @@ mod sign;
 
 use crate::error::CoseCipherError;
 use crate::token::cose::CryptoBackend;
-use coset::{iana, Algorithm};
+use coset::{Algorithm, iana};
 use openssl::cipher::CipherRef;
 use openssl::error::ErrorStack;
 use openssl::hash::MessageDigest;

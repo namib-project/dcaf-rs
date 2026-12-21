@@ -17,11 +17,11 @@ use coset::{CoseEncrypt, CoseEncryptBuilder, EncryptionContext, Header};
 use crate::error::CoseCipherError;
 use crate::token::cose::aad::AadProvider;
 use crate::token::cose::encrypted;
-use crate::token::cose::encrypted::try_decrypt;
 use crate::token::cose::encrypted::EncryptCryptoBackend;
+use crate::token::cose::encrypted::try_decrypt;
 use crate::token::cose::key::KeyProvider;
 use crate::token::cose::recipient::{
-    struct_to_recipient_context, CoseNestedRecipientSearchContext, KeyDistributionCryptoBackend,
+    CoseNestedRecipientSearchContext, KeyDistributionCryptoBackend, struct_to_recipient_context,
 };
 
 #[cfg(all(test, feature = "std"))]

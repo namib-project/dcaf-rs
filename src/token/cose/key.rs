@@ -14,7 +14,7 @@ use core::borrow::Borrow;
 use core::fmt::Display;
 use core::marker::PhantomData;
 use coset::iana::EnumI64;
-use coset::{iana, AsCborValue, CoseKey, KeyType, Label, RegisteredLabelWithPrivate};
+use coset::{AsCborValue, CoseKey, KeyType, Label, RegisteredLabelWithPrivate, iana};
 
 use crate::error::CoseCipherError;
 
@@ -91,7 +91,7 @@ impl<'a, OE: Display> TryFrom<&'a CoseKey> for CoseParsedKey<'a, OE> {
     }
 }
 
-impl<'a, OE: Display> AsRef<CoseKey> for CoseParsedKey<'a, OE> {
+impl<OE: Display> AsRef<CoseKey> for CoseParsedKey<'_, OE> {
     fn as_ref(&self) -> &CoseKey {
         match self {
             CoseParsedKey::Ec2(v) => v.as_ref(),
@@ -189,7 +189,7 @@ impl<'a, OE: Display> TryFrom<&'a CoseKey> for CoseEc2Key<'a, OE> {
                 return Err(CoseCipherError::KeyTypeCurveMismatch(
                     KeyType::Assigned(iana::KeyType::EC2),
                     v.clone(),
-                ))
+                ));
             }
             // Anything else is private use/custom, and we assume that the caller knows what they
             // are doing.
@@ -228,7 +228,7 @@ impl<'a, OE: Display> TryFrom<&'a CoseKey> for CoseEc2Key<'a, OE> {
                 return Err(CoseCipherError::InvalidKeyParam(
                     iana::Ec2KeyParameter::Y.into(),
                     value.clone(),
-                ))
+                ));
             }
         };
 
@@ -253,7 +253,7 @@ impl<'a, OE: Display> TryFrom<&'a CoseKey> for CoseEc2Key<'a, OE> {
     }
 }
 
-impl<'a, OE: Display> AsRef<CoseKey> for CoseEc2Key<'a, OE> {
+impl<OE: Display> AsRef<CoseKey> for CoseEc2Key<'_, OE> {
     fn as_ref(&self) -> &CoseKey {
         self.generic
     }
@@ -343,7 +343,7 @@ impl<'a, OE: Display> TryFrom<&'a CoseKey> for CoseOkpKey<'a, OE> {
     }
 }
 
-impl<'a, OE: Display> AsRef<CoseKey> for CoseOkpKey<'a, OE> {
+impl<OE: Display> AsRef<CoseKey> for CoseOkpKey<'_, OE> {
     fn as_ref(&self) -> &CoseKey {
         self.generic
     }
@@ -388,7 +388,7 @@ impl<'a, OE: Display> TryFrom<&'a CoseKey> for CoseSymmetricKey<'a, OE> {
     }
 }
 
-impl<'a, OE: Display> AsRef<CoseKey> for CoseSymmetricKey<'a, OE> {
+impl<OE: Display> AsRef<CoseKey> for CoseSymmetricKey<'_, OE> {
     fn as_ref(&self) -> &CoseKey {
         self.generic
     }
@@ -464,7 +464,7 @@ impl<T: KeyProvider> KeyProvider for KeyProviderFilterMatchingKeyId<T> {
     fn lookup_key(&self, key_id: Option<&[u8]>) -> impl Iterator<Item = impl Borrow<CoseKey>> {
         self.0.lookup_key(key_id).filter(move |k| {
             let k: &CoseKey = k.borrow();
-            key_id.map_or(true, |lookup_kid| k.key_id.as_slice().eq(lookup_kid))
+            key_id.is_none_or(|lookup_kid| k.key_id.as_slice().eq(lookup_kid))
         })
     }
 }

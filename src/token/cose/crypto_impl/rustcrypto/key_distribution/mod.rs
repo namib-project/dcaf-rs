@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 use coset::iana;
-use rand::{CryptoRng, RngCore};
+use rand::CryptoRng;
 
 use crate::error::CoseCipherError;
 use crate::token::cose::crypto_impl::rustcrypto::RustCryptoContext;
@@ -19,7 +19,7 @@ use alloc::vec::Vec;
 #[cfg(feature = "rustcrypto-aes-kw")]
 mod aes_key_wrap;
 
-impl<RNG: RngCore + CryptoRng> KeyDistributionCryptoBackend for RustCryptoContext<RNG> {
+impl<RNG: CryptoRng> KeyDistributionCryptoBackend for RustCryptoContext<RNG> {
     #[cfg(feature = "rustcrypto-aes-kw")]
     fn aes_key_wrap(
         &mut self,

@@ -12,15 +12,14 @@ use base64::Engine;
 use coset::cwt::{ClaimsSetBuilder, Timestamp};
 use coset::iana::CwtClaimName;
 use coset::iana::EllipticCurve::P_256;
-use coset::{iana, CoseKeyBuilder, Header, HeaderBuilder};
+use coset::{CoseKeyBuilder, Header, HeaderBuilder, iana};
+use dcaf::ProofOfPossessionKey::PlainCoseKey;
 use dcaf::common::cbor_map::ToCborMap;
 use dcaf::token::cose::CryptoBackend;
 use dcaf::token::cose::SignCryptoBackend;
-use dcaf::ProofOfPossessionKey::PlainCoseKey;
 use dcaf::{
-    sign_access_token, verify_access_token, AccessTokenRequest, AccessTokenResponse, AceProfile,
-    AuthServerRequestCreationHint, ErrorCode, ErrorResponse, GrantType, TextEncodedScope,
-    TokenType,
+    AccessTokenRequest, AccessTokenResponse, AceProfile, AuthServerRequestCreationHint, ErrorCode,
+    ErrorResponse, GrantType, TextEncodedScope, TokenType, sign_access_token, verify_access_token,
 };
 use rstest::rstest;
 

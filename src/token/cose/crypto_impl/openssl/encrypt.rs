@@ -12,7 +12,7 @@
 use crate::error::CoseCipherError;
 use crate::token::cose::crypto_impl::openssl::OpensslContext;
 use crate::token::cose::util::symmetric_algorithm_tag_len;
-use crate::token::cose::{crypto_impl, CoseSymmetricKey, EncryptCryptoBackend};
+use crate::token::cose::{CoseSymmetricKey, EncryptCryptoBackend, crypto_impl};
 use alloc::vec::Vec;
 use coset::iana;
 use openssl::cipher_ctx::CipherCtx;

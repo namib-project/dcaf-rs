@@ -12,11 +12,11 @@ use alloc::collections::BTreeSet;
 use alloc::rc::Rc;
 use alloc::vec::Vec;
 use core::cell::RefCell;
-use coset::{iana, Algorithm, Header, KeyOperation};
+use coset::{Algorithm, Header, KeyOperation, iana};
 
 use crate::error::CoseCipherError;
-use crate::token::cose::key::{CoseParsedKey, CoseSymmetricKey, KeyProvider};
 use crate::token::cose::CryptoBackend;
+use crate::token::cose::key::{CoseParsedKey, CoseSymmetricKey, KeyProvider};
 
 mod encrypt;
 mod encrypt0;

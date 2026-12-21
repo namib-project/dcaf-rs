@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 use coset::iana;
-use rand::{CryptoRng, RngCore};
+use rand::CryptoRng;
 
 use crate::error::CoseCipherError;
 use crate::token::cose::crypto_impl::rustcrypto::RustCryptoContext;
@@ -32,7 +32,7 @@ mod chacha_poly;
 ))]
 mod aead;
 
-impl<RNG: RngCore + CryptoRng> EncryptCryptoBackend for RustCryptoContext<RNG> {
+impl<RNG: CryptoRng> EncryptCryptoBackend for RustCryptoContext<RNG> {
     #[cfg(feature = "rustcrypto-aes-gcm")]
     fn encrypt_aes_gcm(
         &mut self,

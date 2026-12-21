@@ -12,19 +12,19 @@
 use coset::cwt::Timestamp;
 use coset::iana::Algorithm;
 use coset::{
-    iana, CborSerializable, CoseEncrypt0, CoseEncrypt0Builder, CoseKeyBuilder, HeaderBuilder,
-    ProtectedHeader,
+    CborSerializable, CoseEncrypt0, CoseEncrypt0Builder, CoseKeyBuilder, HeaderBuilder,
+    ProtectedHeader, iana,
 };
-use enumflags2::{make_bitflags, BitFlags};
+use enumflags2::{BitFlags, make_bitflags};
 
 use {alloc::string::ToString, alloc::vec};
 
+use crate::ProofOfPossessionKey::KeyId;
 use crate::common::scope::{
     AifEncodedScopeElement, AifRestMethod, LibdcafEncodedScope, TextEncodedScope,
 };
 use crate::common::test_helper::expect_ser_de;
 use crate::endpoints::token_req::AceProfile::{CoapDtls, CoapOscore};
-use crate::ProofOfPossessionKey::KeyId;
 use crate::{AifEncodedScope, BinaryEncodedScope, ToCborMap};
 
 use super::*;
@@ -87,9 +87,11 @@ mod request {
             ]))
             .build()
             .map_err(|x| x.to_string())?;
-        expect_ser_de(request,
-                      None,
-                      "A30571636F6170733A2F2F6C6F63616C686F73740985826A72657374726963746564018268657874656E64656407826764796E616D69631B0000000700000000826C756E726573747269637465641B0000007F0000007F82677573656C6573730018186A74657374636C69656E74")
+        expect_ser_de(
+            request,
+            None,
+            "A30571636F6170733A2F2F6C6F63616C686F73740985826A72657374726963746564018268657874656E64656407826764796E616D69631B0000000700000000826C756E726573747269637465641B0000007F0000007F82677573656C6573730018186A74657374636C69656E74",
+        )
     }
 
     #[test]
@@ -103,9 +105,11 @@ mod request {
             .issuer("coaps://127.0.0.1:7744/authorize")
             .build()
             .map_err(|x| x.to_string())?;
-        expect_ser_de(request,
-                      None,
-                      "A3017820636F6170733A2F2F3132372E302E302E313A373734342F617574686F72697A650571636F6170733A2F2F6C6F63616C686F737409826A7265737472696374656401")
+        expect_ser_de(
+            request,
+            None,
+            "A3017820636F6170733A2F2F3132372E302E302E313A373734342F617574686F72697A650571636F6170733A2F2F6C6F63616C686F737409826A7265737472696374656401",
+        )
     }
 
     /// Example data taken from RFC 9200, Figure 5.
@@ -131,7 +135,11 @@ mod request {
             .req_cnf(key)
             .build()
             .map_err(|x| x.to_string())?;
-        expect_ser_de(request, None, "A204A101A501020241112001215820BAC5B11CAD8F99F9C72B05CF4B9E26D244DC189F745228255A219A86D6A09EFF22582020138BF82DC1B6D562BE0FA54AB7804A3A64B6D72CCFED6B6FB6ED28BBFC117E1818686D79636C69656E74")
+        expect_ser_de(
+            request,
+            None,
+            "A204A101A501020241112001215820BAC5B11CAD8F99F9C72B05CF4B9E26D244DC189F745228255A219A86D6A09EFF22582020138BF82DC1B6D562BE0FA54AB7804A3A64B6D72CCFED6B6FB6ED28BBFC117E1818686D79636C69656E74",
+        )
     }
 
     /// Example data taken from RFC 9200, Figure 6.
@@ -189,15 +197,21 @@ mod request {
                 0xC8, 0x04, 0x9F, 0xA7, 0xF1, 0x3F,
             ])
             .build();
-        assert_eq!(hex::encode_upper(encrypted.clone().to_vec().map_err(|x| x.to_string())?),
-                   "8343A1010AA1054D636898994FF0EC7BFCF6D3F95B58300573318A3573EB983E55A7C2F06CADD0796C9E584F1D0E3EA8C5B052592A8B2694BE9654F0431F38D5BBC8049FA7F13F");
+        assert_eq!(
+            hex::encode_upper(encrypted.clone().to_vec().map_err(|x| x.to_string())?),
+            "8343A1010AA1054D636898994FF0EC7BFCF6D3F95B58300573318A3573EB983E55A7C2F06CADD0796C9E584F1D0E3EA8C5B052592A8B2694BE9654F0431F38D5BBC8049FA7F13F"
+        );
         let request = AccessTokenRequestBuilder::default()
             .client_id("myclient")
             .req_cnf(encrypted)
             .build()
             .map_err(|x| x.to_string())?;
 
-        expect_ser_de(request, Some(transform_header), "A204A1028343A1010AA1054D636898994FF0EC7BFCF6D3F95B58300573318A3573EB983E55A7C2F06CADD0796C9E584F1D0E3EA8C5B052592A8B2694BE9654F0431F38D5BBC8049FA7F13F1818686D79636C69656E74")
+        expect_ser_de(
+            request,
+            Some(transform_header),
+            "A204A1028343A1010AA1054D636898994FF0EC7BFCF6D3F95B58300573318A3573EB983E55A7C2F06CADD0796C9E584F1D0E3EA8C5B052592A8B2694BE9654F0431F38D5BBC8049FA7F13F1818686D79636C69656E74",
+        )
     }
 
     #[test]
@@ -214,7 +228,11 @@ mod request {
             .client_nonce(vec![0, 1, 2, 3, 4])
             .build()
             .map_err(|x| x.to_string())?;
-        expect_ser_de(request, None, "A60942DCAF1818686D79636C69656E74181B781A636F6170733A2F2F7365727665722E6578616D706C652E636F6D1821021826F61827450001020304")
+        expect_ser_de(
+            request,
+            None,
+            "A60942DCAF1818686D79636C69656E74181B781A636F6170733A2F2F7365727665722E6578616D706C652E636F6D1821021826F61827450001020304",
+        )
     }
 }
 
@@ -242,9 +260,11 @@ mod response {
             ]))
             .build()
             .map_err(|x| x.to_string())?;
-        expect_ser_de(request,
-                      None,
-                      "A20142DCAF0985826A72657374726963746564018268657874656E64656407826764796E616D69631B0000000700000000826C756E726573747269637465641B0000007F0000007F82677573656C65737300")
+        expect_ser_de(
+            request,
+            None,
+            "A20142DCAF0985826A72657374726963746564018268657874656E64656407826764796E616D69631B0000000700000000826C756E726573747269637465641B0000007F0000007F82677573656C65737300",
+        )
     }
 
     #[test]
@@ -281,7 +301,11 @@ mod response {
             .refresh_token(vec![0x3f, 0xc3, 0x90, 0x19, 0xac, 0x8a])
             .build()
             .map_err(|x| x.to_string())?;
-        expect_ser_de(response, None, "A601474A5015DF68642802190E1008A101A301040246849B5786457C2051849B5786457C1491BE3A76DCEA6C4271081825463FC39019AC8A1826011829A10342DCAF")
+        expect_ser_de(
+            response,
+            None,
+            "A601474A5015DF68642802190E1008A101A301040246849B5786457C2051849B5786457C1491BE3A76DCEA6C4271081825463FC39019AC8A1826011829A10342DCAF",
+        )
     }
 
     #[test]
@@ -291,7 +315,9 @@ mod response {
         )
         .expect("invalid hex");
         assert!(AccessTokenResponse::deserialize_from(missing_token.as_slice()).is_err());
-        let _unknown_field = hex::decode("A501474A5015DF68642802190E1008A101A301040246849B5786457C2051849B5786457C1491BE3A76DCEA6C42710818260119029A433F3F3F");
+        let _unknown_field = hex::decode(
+            "A501474A5015DF68642802190E1008A101A301040246849B5786457C2051849B5786457C1491BE3A76DCEA6C42710818260119029A433F3F3F",
+        );
         assert!(AccessTokenResponse::deserialize_from(missing_token.as_slice()).is_err());
     }
 
@@ -312,7 +338,11 @@ mod response {
             .cnf(key)
             .build()
             .map_err(|x| x.to_string())?;
-        expect_ser_de(response, None, "A401474A5015DF68642802190E1008A101A301040246849B5786457C2051849B5786457C1491BE3A76DCEA6C427108182602")
+        expect_ser_de(
+            response,
+            None,
+            "A401474A5015DF68642802190E1008A101A301040246849B5786457C2051849B5786457C1491BE3A76DCEA6C427108182602",
+        )
     }
 }
 
@@ -327,7 +357,11 @@ mod error {
             .uri("https://http.cat/401")
             .build()
             .map_err(|x| x.to_string())?;
-        expect_ser_de(error, None, "A3181E04181F782D596F7520617265206E6F7420617574686F72697A656420746F2072656365697665207468697320746F6B656E2E18207468747470733A2F2F687474702E6361742F343031")
+        expect_ser_de(
+            error,
+            None,
+            "A3181E04181F782D596F7520617265206E6F7420617574686F72697A656420746F2072656365697665207468697320746F6B656E2E18207468747470733A2F2F687474702E6361742F343031",
+        )
     }
 
     #[test]
@@ -338,7 +372,11 @@ mod error {
             .uri("https://http.cat/418")
             .build()
             .map_err(|x| x.to_string())?;
-        expect_ser_de(error, None, "A3181E1901A2181F7824492063616E27742068656C7020796F752C2049276D206A757374206120746561706F742E18207468747470733A2F2F687474702E6361742F343138")
+        expect_ser_de(
+            error,
+            None,
+            "A3181E1901A2181F7824492063616E27742068656C7020796F752C2049276D206A757374206120746561706F742E18207468747470733A2F2F687474702E6361742F343138",
+        )
     }
 }
 

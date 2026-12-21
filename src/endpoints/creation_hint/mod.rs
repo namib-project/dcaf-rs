@@ -15,8 +15,8 @@
 //!
 //! See the documentation of [`AuthServerRequestCreationHint`] for details and an example.
 
-use crate::common::cbor_values::ByteString;
 use crate::Scope;
+use crate::common::cbor_values::ByteString;
 
 use {alloc::string::String, alloc::vec::Vec};
 
@@ -133,7 +133,7 @@ mod conversion {
     use ciborium::value::Value;
     use erased_serde::Serialize as ErasedSerialize;
 
-    use crate::common::cbor_map::{cbor_map_vec, decode_scope, ToCborMap};
+    use crate::common::cbor_map::{ToCborMap, cbor_map_vec, decode_scope};
     use crate::common::constants::cbor_abbreviations::creation_hint;
     use crate::error::TryFromCborMapError;
 
